@@ -13,7 +13,6 @@ import {
   getNearestFrame,
   getServerSnapshot,
   getSnapshot,
-  isCriticalReady,
   onFrameReady,
   retryFailed,
   setFocus,
@@ -96,14 +95,18 @@ export default function Hero() {
   // True only while this render is part of the initial page load (server
   // render + hydration); false when Hero mounts after a client-side
   // navigation, e.g. clicking the navbar logo. The loader belongs to the
-  // first visit — returning to Home goes straight to the hero, unless the
-  // frames were never loaded (the visitor landed on another page first).
+  // first site load only: arriving at Home from another page always goes
+  // straight to the hero, even if no frames are loaded yet (the visitor
+  // landed elsewhere first) — they then stream in behind the live hero.
   const isInitialLoad = useSyncExternalStore(
     noopSubscribe,
     () => false,
     () => true
   );
-  const [showLoader, setShowLoader] = useState(() => isInitialLoad || !isCriticalReady());
+  const [showLoader, setShowLoader] = useState(isInitialLoad);
+  // With the loader: play once the critical frames are in. Without it: play
+  // from the start, so the hero is pinned and scrollable straight away.
+  const canPlay = frames.criticalReady || !showLoader;
 
   // Emits a <link rel="preload" as="image" fetchpriority="high"> into the
   // document <head> during the server render itself, so the browser's HTML
@@ -117,9 +120,9 @@ export default function Hero() {
     return lockScroll();
   }, [showLoader]);
 
-  // Playback: runs once the critical frames are downloaded and decoded.
+  // Playback: see canPlay above.
   useEffect(() => {
-    if (!frames.criticalReady) return;
+    if (!canPlay) return;
     gsap.registerPlugin(ScrollTrigger);
     // Phones fire resize events whenever the address bar shows or hides
     // while scrolling; refreshing ScrollTrigger on those would make the
@@ -193,7 +196,8 @@ export default function Hero() {
     // React — no re-render per frame.
     const stopFrameListener = onFrameReady((index) => {
       if (lastDrawnIndex === wantedIndex) return;
-      if (Math.abs(index - wantedIndex) < Math.abs(lastDrawnIndex - wantedIndex)) {
+      // -1: nothing on the canvas yet, so any frame is an improvement.
+      if (lastDrawnIndex === -1 || Math.abs(index - wantedIndex) < Math.abs(lastDrawnIndex - wantedIndex)) {
         drawFrame(wantedIndex);
       }
     });
@@ -202,8 +206,7 @@ export default function Hero() {
     //    else happens.
     drawFrame(0);
 
-    // 2. The scroll animation, created now that the critical frames are
-    //    ready (the rest fill in while it plays).
+    // 2. The scroll animation (frames still loading fill in while it plays).
     const gsapCtx = gsap.context(() => {
       gsap
         .timeline({
@@ -309,7 +312,7 @@ export default function Hero() {
       window.removeEventListener("resize", onWindowResize);
       gsapCtx.revert();
     };
-  }, [frames.criticalReady]);
+  }, [canPlay]);
 
   const handleLoaderExitComplete = useCallback(() => {
     setShowLoader(false);

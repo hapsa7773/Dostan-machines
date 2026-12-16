@@ -61,6 +61,9 @@ const FEATURED_MACHINES = [
   .map(findMachineByImage)
   .filter(Boolean);
 
+// The complete-plant page, listed with the machinery links.
+const PLANT_LINK = { label: "DOSTAN 200 Complete Plant", href: "/machinery/dostan-200" };
+
 const NAV_LINKS = [
   { label: "Solutions", href: "/#end-to-end-solutions", menu: "solutions" },
   { label: "Explore Our Machinery", href: "/machinery", menu: "machinery" },
@@ -241,7 +244,7 @@ function MachineryPanel({ onNavigate }) {
             </li>
           ))}
         </ul>
-        <div data-menu-item className="mt-6 flex items-center">
+        <div data-menu-item className="mt-6 flex items-center justify-between gap-8">
           <Link
             href="/machinery"
             onClick={onNavigate}
@@ -249,6 +252,14 @@ function MachineryPanel({ onNavigate }) {
           >
             View all machinery
             <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/all:translate-x-0.5 group-hover/all:-translate-y-0.5" />
+          </Link>
+          <Link
+            href={PLANT_LINK.href}
+            onClick={onNavigate}
+            className="group/plant flex items-center gap-2 text-sm font-medium text-accent transition-colors duration-300 hover:text-ink"
+          >
+            {PLANT_LINK.label}
+            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/plant:translate-x-0.5 group-hover/plant:-translate-y-0.5" />
           </Link>
         </div>
       </div>
@@ -900,6 +911,7 @@ export default function Navbar() {
                             label: m.name,
                             href: `/machinery/${m.slug}`,
                           })),
+                          { ...PLANT_LINK, strong: true },
                           { label: "View all machinery", href: "/machinery", strong: true },
                         ]
                       : null;

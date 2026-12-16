@@ -263,7 +263,6 @@ export function subscribe(listener) {
 
 export const getSnapshot = () => snapshot;
 export const getServerSnapshot = () => SERVER_SNAPSHOT;
-export const isCriticalReady = () => criticalReadyCount === CRITICAL_TOTAL;
 
 // Called with each frame index as it becomes READY (outside React).
 export function onFrameReady(listener) {
