@@ -318,9 +318,7 @@ export default function Hero() {
     setShowLoader(false);
   }, []);
 
-  const handleLoaderExitComplete = useCallback(() => {
-    setShowLoader(false);
-  }, []);
+ 
 
   return (
     <section id="home" data-reveal-skip className="relative overflow-hidden bg-ink text-surface">

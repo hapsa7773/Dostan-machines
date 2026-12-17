@@ -1,3 +1,5 @@
+import DiwaliSectionDivider from "@/components/festival/diwali/DiwaliSectionDivider";
+import DiwaliOnly from "@/components/festival/diwali/DiwaliOnly";
 import Hero from "@/components/Hero";
 import Brands from "@/components/Brands";
 import DostanAdvantage from "@/components/DostanAdvantage";

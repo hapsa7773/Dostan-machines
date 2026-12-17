@@ -7,6 +7,7 @@ import WhatsAppFloatingButton from "@/components/WhatsAppFloatingButton";
 import StripeTransition from "@/components/StripeTransition";
 import "./globals.css";
 import "../styles/festivals/diwali.css";
+import { festivalBootScript } from "@/lib/festival";
 
 const suisseIntl = localFont({
   src: "../../public/fonts/SuisseIntl-Medium.ttf",
