@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { CornerDownRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -62,14 +61,6 @@ export default function DostanAdvantage() {
         <p data-reveal className="mt-[2rem] max-w-2xl text-justify text-[1.5rem] leading-[2rem] opacity-70 tracking-tight">
           We engineer machinery and processing solutions for ice cream, dairy, and food manufacturing — from individual equipment to complete production systems, supported by precision engineering, advanced manufacturing, seamless installation, and dedicated after-sales support.
         </p>
-        <div className="mt-[1.5rem] flex max-w-2xl justify-end">
-          <a
-            className="flex items-center gap-[0.4rem] text-sm font-medium text-accent transition-[gap,opacity] hover:gap-[0.6rem] hover:opacity-70"
-            href="#"
-          >
-            About Dostan Machines <CornerDownRight className="h-4 w-4" />
-          </a>
-        </div>
       </div>
 
       <div className="mt-[5rem] flex flex-col items-start gap-8 sm:flex-row sm:items-center sm:justify-between">

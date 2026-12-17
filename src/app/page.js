@@ -10,8 +10,6 @@ import FactoryManufacturing from "@/components/FactoryManufacturing";
 import KnowledgeCenter from "@/components/KnowledgeCenter";
 import FAQ from "@/components/FAQ";
 import ContactCTA from "@/components/ContactCTA";
-import DiwaliOnly from "@/components/festival/diwali/DiwaliOnly";
-import DiwaliSectionDivider from "@/components/festival/diwali/DiwaliSectionDivider";
 
 export default function Home() {
   return (

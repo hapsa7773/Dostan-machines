@@ -53,11 +53,11 @@ export default function Testimonials() {
         </div>
 
         <div className="relative min-h-[20rem] flex-1 sm:min-h-[16rem] md:min-h-[13rem] lg:min-h-[9rem] xl:min-h-[7rem]">
-          <p className="text-lg leading-relaxed">&quot;{current.quote}&quot;</p>
+          <p data-reveal="block" className="text-lg leading-relaxed">&quot;{current.quote}&quot;</p>
 
           <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-semibold">{current.name}</p>
+              <p data-reveal="block" className="font-semibold">{current.name}</p>
             </div>
 
             <div className="flex gap-2">

@@ -103,7 +103,7 @@ function StatBlock({ stat, inView, className = "" }) {
   return (
     <div className={`py-8 border-[#DDDDDD] ${className}`}>
       <p className="text-base sm:text-lg">{stat.label}</p>
-      <p className="mt-2 text-7xl sm:text-8xl lg:text-9xl leading-none text-accent">
+      <p data-reveal="block" className="mt-2 text-7xl sm:text-8xl lg:text-9xl leading-none text-accent">
         <AnimatedNumber target={stat.target} suffix={stat.suffix} inView={inView} />
       </p>
     </div>

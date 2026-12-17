@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
 import TextReveal from "@/components/TextReveal";
 import WhatsAppFloatingButton from "@/components/WhatsAppFloatingButton";
-import { festivalBootScript } from "@/lib/festival";
+import StripeTransition from "@/components/StripeTransition";
 import "./globals.css";
 import "../styles/festivals/diwali.css";
 
@@ -49,6 +49,7 @@ export default function RootLayout({ children }) {
         <TextReveal />
         <Footer />
         <WhatsAppFloatingButton />
+        <StripeTransition />
       </body>
     </html>
   );

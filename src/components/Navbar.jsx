@@ -17,8 +17,6 @@ import {
 import { handleAnchorClick } from "@/lib/scrollToHash";
 import { getWhatsAppLink } from "@/lib/whatsapp";
 import { findMachineByImage } from "@/data/machines";
-import DiwaliOnly from "@/components/festival/diwali/DiwaliOnly";
-import NavbarToran from "@/components/festival/diwali/NavbarToran";
 
 // Every Solutions entry is an existing homepage section; descriptions are
 // condensed from that section's own copy.
@@ -63,6 +61,9 @@ const FEATURED_MACHINES = [
   .map(findMachineByImage)
   .filter(Boolean);
 
+// The complete-plant page, listed with the machinery links.
+const PLANT_LINK = { label: "DOSTAN 200 Complete Plant", href: "/machinery/dostan-200" };
+
 const NAV_LINKS = [
   { label: "Solutions", href: "/#end-to-end-solutions", menu: "solutions" },
   { label: "Explore Our Machinery", href: "/machinery", menu: "machinery" },
@@ -76,6 +77,21 @@ const PHONE_TEL = "+919266767144";
 // Leaving the trigger for the panel crosses a small gap — this grace period
 // keeps the dropdown from flickering shut on the way.
 const HOVER_CLOSE_DELAY = 160;
+
+// Desktop dropdown timing (seconds). Items start rising once the container
+// is roughly two-thirds open; on close the container starts collapsing
+// while the last items are still fading.
+const DROPDOWN = {
+  expand: 0.55,
+  itemsDelay: 0.2,
+  itemsIn: 0.5,
+  itemsStagger: 0.04,
+  itemShift: 14,
+  itemsOut: 0.24,
+  itemsOutSpread: 0.14,
+  collapse: 0.42,
+  collapseOverlap: 0.12,
+};
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -228,7 +244,7 @@ function MachineryPanel({ onNavigate }) {
             </li>
           ))}
         </ul>
-        <div data-menu-item className="mt-6 flex items-center">
+        <div data-menu-item className="mt-6 flex items-center justify-between gap-8">
           <Link
             href="/machinery"
             onClick={onNavigate}
@@ -236,6 +252,14 @@ function MachineryPanel({ onNavigate }) {
           >
             View all machinery
             <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/all:translate-x-0.5 group-hover/all:-translate-y-0.5" />
+          </Link>
+          <Link
+            href={PLANT_LINK.href}
+            onClick={onNavigate}
+            className="group/plant flex items-center gap-2 text-sm font-medium text-accent transition-colors duration-300 hover:text-ink"
+          >
+            {PLANT_LINK.label}
+            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/plant:translate-x-0.5 group-hover/plant:-translate-y-0.5" />
           </Link>
         </div>
       </div>
@@ -279,6 +303,9 @@ export default function Navbar() {
   const contactRef = useRef(null);
   const navRef = useRef(null);
   const panelRef = useRef(null);
+  const panelTlRef = useRef(null);
+  // The open panel's natural height, so switching menus resizes from it.
+  const panelHeightRef = useRef(0);
   const prevRenderedMenuRef = useRef(null);
   const closeTimerRef = useRef(null);
   const overlayRef = useRef(null);
@@ -394,9 +421,16 @@ export default function Navbar() {
     };
   }, [activeMenu]);
 
-  // Desktop dropdown animation: the panel unfolds downward on first open,
-  // its items rise in on a short stagger, and switching between menus only
-  // re-staggers the items instead of replaying the whole entrance.
+  // Desktop dropdown animation — one timeline at a time, always built from
+  // wherever the panel currently is, so quick in/out hovers never fight.
+  //
+  // Open: the container grows downward from 0 to its natural height; once
+  // it's mostly open the items rise in on a stagger.
+  // Close: the items lift out in reverse order, and as the last ones fade
+  // the container collapses back to 0 — one continuous motion.
+  // Re-hovering mid-close resumes the opening from the current height, and
+  // switching menus resizes from the previous panel's height instead of
+  // replaying the whole entrance.
   useLayoutEffect(() => {
     const panel = panelRef.current;
     const prev = prevRenderedMenuRef.current;
@@ -405,58 +439,85 @@ export default function Navbar() {
 
     const items = panel.querySelectorAll("[data-menu-item]");
     const reduced = prefersReducedMotion();
-    const shown = { autoAlpha: 1, y: 0, clipPath: "inset(0% 0% 0% 0% round 0.75rem)" };
+    panelTlRef.current?.kill();
 
     if (!activeMenu) {
-      gsap.killTweensOf([panel, items]);
-      // Closing mirrors the opening: items sink back out last-first, then
-      // the panel folds away.
-      gsap
-        .timeline({ onComplete: () => setRenderedMenu(null) })
+      if (reduced) {
+        panelTlRef.current = gsap.delayedCall(0, () => setRenderedMenu(null));
+        return;
+      }
+      panelTlRef.current = gsap
+        .timeline({
+          onComplete: () => {
+            panelHeightRef.current = 0;
+            setRenderedMenu(null);
+          },
+        })
         .to(items, {
           autoAlpha: 0,
-          y: 8,
-          duration: reduced ? 0 : 0.18,
-          ease: "power2.in",
-          stagger: { each: reduced ? 0 : 0.02, from: "end" },
+          y: -DROPDOWN.itemShift / 2,
+          duration: DROPDOWN.itemsOut,
+          ease: "power3.inOut",
+          stagger: { amount: DROPDOWN.itemsOutSpread, from: "end" },
         })
         .to(
           panel,
-          { autoAlpha: 0, y: -6, duration: reduced ? 0 : 0.22, ease: "power2.in" },
-          reduced ? 0 : "-=0.08"
-        );
+          { height: 0, duration: DROPDOWN.collapse, ease: "power3.inOut" },
+          `>-${DROPDOWN.collapseOverlap}`
+        )
+        // The 1px borders are all that's left at 0 height — fade them last.
+        .to(panel, { autoAlpha: 0, duration: 0.12, ease: "power1.out" }, ">-0.12");
       return;
     }
 
     if (reduced) {
-      gsap.set(panel, shown);
+      gsap.set(panel, { autoAlpha: 1, clearProps: "height" });
       gsap.set(items, { autoAlpha: 1, y: 0 });
       return;
     }
 
-    gsap.killTweensOf([panel, items]);
-    if (prev === null) {
-      gsap.fromTo(
-        panel,
-        { autoAlpha: 0, y: -10, clipPath: "inset(0% 0% 100% 0% round 0.75rem)" },
-        { ...shown, duration: 0.6, ease: "expo.out" }
+    // Where the container starts: 0 on a fresh open, its current height
+    // when resuming an interrupted close, the previous panel's height when
+    // switching menus.
+    const resuming = prev === renderedMenu;
+    const switching = prev !== null && !resuming;
+    const fromHeight = resuming
+      ? panel.offsetHeight
+      : switching
+        ? panelHeightRef.current
+        : 0;
+
+    const tl = gsap.timeline();
+    tl.set(panel, { autoAlpha: 1, height: fromHeight }).to(panel, {
+      height: "auto",
+      duration: DROPDOWN.expand,
+      ease: "power3.out",
+      onComplete: () => {
+        panelHeightRef.current = panel.offsetHeight;
+        // Back to natural height so it follows content/viewport changes.
+        gsap.set(panel, { clearProps: "height" });
+      },
+    });
+    if (resuming) {
+      tl.to(
+        items,
+        { autoAlpha: 1, y: 0, duration: DROPDOWN.itemsIn, ease: "power3.out", stagger: DROPDOWN.itemsStagger / 2 },
+        0
       );
     } else {
-      gsap.to(panel, { ...shown, duration: 0.2, ease: "power2.out" });
+      tl.fromTo(
+        items,
+        { autoAlpha: 0, y: DROPDOWN.itemShift },
+        { autoAlpha: 1, y: 0, duration: DROPDOWN.itemsIn, ease: "power3.out", stagger: DROPDOWN.itemsStagger },
+        // A fresh open lets the container lead; a resize from an already
+        // open panel doesn't need to wait.
+        switching && fromHeight > 0 ? 0.05 : DROPDOWN.itemsDelay
+      );
     }
-    gsap.fromTo(
-      items,
-      { autoAlpha: 0, y: 12 },
-      {
-        autoAlpha: 1,
-        y: 0,
-        duration: 0.5,
-        ease: "power3.out",
-        stagger: 0.035,
-        delay: prev === null ? 0.12 : 0,
-      }
-    );
+    panelTlRef.current = tl;
   }, [activeMenu, renderedMenu]);
+
+  useEffect(() => () => panelTlRef.current?.kill(), []);
 
   // Full-screen menu (below lg): a curtain wipes down, then the links rise
   // out of their masks one after another. Closing plays it back faster.
@@ -708,12 +769,23 @@ export default function Navbar() {
                   <div
                     id={`nav-panel-${link.menu}`}
                     className="absolute inset-x-0 top-full pt-2"
+                    // Pointer back over a closing panel reopens it, so a
+                    // slight overshoot never loses the menu.
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === "mouse" && !activeMenu) openMenu(link.menu);
+                    }}
                   >
+                    {/* Height-animated container: border, background and
+                        shadow live here (a box-shadow isn't clipped by its
+                        own overflow); the padding sits inside, so 0 height
+                        really is 0. */}
                     <div
                       ref={panelRef}
-                      className="invisible rounded-xl border border-line/20 bg-surface p-8 shadow-[0_30px_60px_-30px_rgba(17,19,21,0.35)]"
+                      className="invisible overflow-hidden rounded-xl border border-line/20 bg-surface shadow-[0_30px_60px_-30px_rgba(17,19,21,0.35)]"
                     >
-                      <RenderedPanel onNavigate={closeMenus} />
+                      <div className="p-8">
+                        <RenderedPanel onNavigate={closeMenus} />
+                      </div>
                     </div>
                   </div>
                 )}
@@ -812,14 +884,6 @@ export default function Navbar() {
             }`}
           />
         </button>
-
-        {/* Diwali toran: sits behind the bar's contents (and its dropdown
-            panels) and ignores the pointer. */}
-        <DiwaliOnly>
-          <div className="pointer-events-none absolute inset-0 -z-10">
-            <NavbarToran menuOpen={isOpen} />
-          </div>
-        </DiwaliOnly>
       </nav>
 
       {overlayMounted && (
@@ -847,6 +911,7 @@ export default function Navbar() {
                             label: m.name,
                             href: `/machinery/${m.slug}`,
                           })),
+                          { ...PLANT_LINK, strong: true },
                           { label: "View all machinery", href: "/machinery", strong: true },
                         ]
                       : null;
