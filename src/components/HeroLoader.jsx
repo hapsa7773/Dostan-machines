@@ -14,16 +14,15 @@ function formatPct(value) {
   return String(Math.floor(value)).padStart(2, "0");
 }
 
-// The counter is genuine: it is the share of the hero's critical frames
-// (see lib/heroFrames) that have been downloaded *and* decoded
-// (`loaded / total`), eased towards that value so it counts rather than
-// jumps — the eased value only ever chases the real one, never runs ahead
-// of it. 100 appears only when every critical frame is ready,
-// and the loader leaves only once `ready` (scroll animation set up, first
-// frame on screen) is true as well.
+// The counter is genuine: it is the share of the hero's critical assets
+// (see Hero.jsx) that are ready (`loaded / total`), eased towards that
+// value so it counts rather than jumps — the eased value only ever chases
+// the real one, never runs ahead of it. 100 appears only when every
+// critical asset is ready, and the loader leaves only once `ready` is
+// true as well.
 //
 // Counting starts at 00 only once the counter itself appears in the
-// entrance, so it's always seen from 0 — frames that loaded before then
+// entrance, so it's always seen from 0 — assets that loaded before then
 // are caught up by the count instead of being skipped over.
 //
 // The count runs in stages: it pauses briefly at each of COUNT_STOPS before
@@ -41,11 +40,13 @@ const COUNT_PAUSE = 0.5;
 // the red layer trails the ink one by EXIT_RED_LAG seconds.
 const EXIT_STRIPS = { scaleY: 0, duration: 0.8, spread: 0.4, ease: "expo.inOut", force3D: true };
 const EXIT_RED_LAG = 0.14;
+// onReveal fires this long after the red strips start to lift (seconds).
+const REVEAL_AFTER_RED = 0.2;
 const LOADER_GLOW = "radial-gradient(ellipse at center, rgba(245,245,243,0.05) 0%, transparent 65%)";
 
 const WORDMARK = "DOSTAN MACHINES";
 
-export default function HeroLoader({ loaded, total, ready, error, failed, onRetry, onExitComplete }) {
+export default function HeroLoader({ loaded, total, ready, error, failed, onRetry, onReveal, onExitComplete }) {
   const rootRef = useRef(null);
   const brandRef = useRef(null);
   const logoRef = useRef(null);
@@ -138,6 +139,7 @@ export default function HeroLoader({ loaded, total, ready, error, failed, onRetr
     hasExitedRef.current = true;
 
     if (prefersReducedMotion()) {
+      onReveal?.();
       onExitComplete?.();
       return;
     }
@@ -169,7 +171,11 @@ export default function HeroLoader({ loaded, total, ready, error, failed, onRetr
       }, "-=0.25")
       .set([...red, ...ink], { transformOrigin: "50% 0%", force3D: true, willChange: "transform" })
       .to(ink, { ...EXIT_STRIPS, stagger: { amount: EXIT_STRIPS.spread, from: "end" } })
-      .to(red, { ...EXIT_STRIPS, stagger: { amount: EXIT_STRIPS.spread, from: "end" } }, `<${EXIT_RED_LAG}`);
+      .to(red, { ...EXIT_STRIPS, stagger: { amount: EXIT_STRIPS.spread, from: "end" } }, `<${EXIT_RED_LAG}`)
+      // The wave opens from the bottom, so the page's lower part shows first:
+      // let the hero start its entrance as the red strips begin to lift,
+      // rather than waiting for the whole wipe to finish.
+      .add(() => onReveal?.(), `<${REVEAL_AFTER_RED}`);
   }
 
   function render(v) {

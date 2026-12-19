@@ -161,7 +161,7 @@ export default function FAQ() {
     <div id="faq" className="px-[2rem] py-[6rem]">
       <div className="flex flex-col gap-8 sm:flex-row">
         <h1 className="text-3xl leading-tight sm:w-1/4 sm:text-4xl lg:text-5xl">
-          Frequent Ask Questions
+          Frequently Asked Questions
         </h1>
 
         <Accordion value={value} onValueChange={setValue} className="max-w-lg">

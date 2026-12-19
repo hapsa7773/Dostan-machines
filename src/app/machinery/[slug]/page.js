@@ -24,7 +24,7 @@ const pad = (n) => String(n).padStart(2, "0");
 
 // Soft white stage for the transparent machine cut-outs.
 const imageStageClasses =
-  "relative overflow-hidden rounded-[1.25rem] bg-[radial-gradient(ellipse_at_center,#ffffff_35%,#ecece9_100%)]";
+  "relative overflow-hidden rounded-[1.25rem] machine-stage";
 
 export function generateStaticParams() {
   return MACHINES.map((machine) => ({ slug: machine.slug }));
@@ -112,7 +112,7 @@ function RelatedCard({ machine }) {
           alt={machine.name}
           fill
           sizes="(min-width: 640px) 33vw, 100vw"
-          className="object-contain p-8 transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          className="object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         />
       </div>
       <div className="flex items-start justify-between gap-4">
@@ -179,7 +179,7 @@ export default async function MachineDetailPage({ params }) {
             fill
             priority
             sizes="(min-width: 1024px) 58vw, 100vw"
-            className="object-contain p-8 sm:p-14"
+            className="object-contain"
           />
           <span className="absolute bottom-5 left-6 font-mono text-[0.7rem] tracking-[0.2em] text-ink/30">
             {pad(position + 1)} / {pad(MACHINES.length)}

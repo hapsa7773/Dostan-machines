@@ -23,8 +23,30 @@ export function handleAnchorClick(event, href) {
   history.pushState(null, "", href);
 
   if (window.lenis) {
-    window.lenis.scrollTo(target, { offset: 0 });
+    scrollWhenUnlocked(target);
   } else {
     target.scrollIntoView({ behavior: "smooth" });
   }
+}
+
+// The mobile menu stops Lenis while it's open, and restarting Lenis resets
+// any scroll already under way — so a link tapped inside the menu waits for
+// the menu to close (a frame or two) before it scrolls.
+const MAX_WAIT_FRAMES = 60;
+
+function scrollWhenUnlocked(target, frame = 0) {
+  const lenis = window.lenis;
+  if (!lenis) return;
+  if (lenis.isStopped && frame < MAX_WAIT_FRAMES) {
+    requestAnimationFrame(() => scrollWhenUnlocked(target, frame + 1));
+    return;
+  }
+  lenis.scrollTo(scrollTarget(target), { offset: 0, force: true });
+}
+
+// The footer sits sticky behind the page (see Footer), so its measured
+// position is where it is pinned, not where it ends up — scrolling to it
+// means scrolling to the very bottom.
+export function scrollTarget(el) {
+  return el.closest("footer") ? "bottom" : el;
 }

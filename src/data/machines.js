@@ -116,8 +116,8 @@ const RAW_MACHINES = [
   {
     name: "Ageing Tank",
     purpose: "Ages and conditions ice cream mix before freezing.",
-    image: "/images/machines/GALLERY-01.webp",
-    gallery: ["/images/machines/GALLERY-01.webp"],
+    image: "/images/machines/Machines/GALLERY-01.webp",
+    gallery: ["/images/machines/Machines/GALLERY-01.webp"],
     features: [
       "Batch pasteurization using steam jacket kettle or hot water tank",
       "Cools and stores ice cream mix at 4°C",
@@ -144,16 +144,16 @@ const RAW_MACHINES = [
   {
     name: "Cooling Tower",
     purpose: "Removes heat from process water.",
-    image: "/images/machines/GALLERY-02.webp",
-    gallery: ["/images/machines/GALLERY-02.webp"],
+    image: "/images/machines/Machines/GALLERY-02.webp",
+    gallery: ["/images/machines/Machines/GALLERY-02.webp"],
     features: COOLING_TOWER_FEATURES,
     specifications: COOLING_TOWER_SPECS,
   },
   {
     name: "Pasteurizer Tank",
     purpose: "Pasteurizes milk and ice cream mix.",
-    image: "/images/machines/GALLERY-03.webp",
-    gallery: ["/images/machines/GALLERY-03.webp"],
+    image: "/images/machines/Machines/GALLERY-03.webp",
+    gallery: ["/images/machines/Machines/GALLERY-03.webp"],
     features: PASTEURIZER_TANK_FEATURES,
     specifications: PASTEURIZER_TANK_SPECS,
   },
@@ -161,24 +161,24 @@ const RAW_MACHINES = [
     name: "Pasteurizer Tank",
     slug: "pasteurizer-tank-04",
     purpose: "Pasteurizes milk and ice cream mix.",
-    image: "/images/machines/GALLERY-04.webp",
-    gallery: ["/images/machines/GALLERY-04.webp"],
+    image: "/images/machines/Machines/GALLERY-04.webp",
+    gallery: ["/images/machines/Machines/GALLERY-04.webp"],
     features: PASTEURIZER_TANK_FEATURES,
     specifications: PASTEURIZER_TANK_SPECS,
   },
   {
     name: "Plate Heat Exchanger",
     purpose: "Heats or cools process fluids through efficient heat transfer.",
-    image: "/images/machines/GALLERY-05.webp",
-    gallery: ["/images/machines/GALLERY-05.webp"],
+    image: "/images/machines/Machines/GALLERY-05.webp",
+    gallery: ["/images/machines/Machines/GALLERY-05.webp"],
     features: PLATE_HEAT_EXCHANGER_FEATURES,
     specifications: PLATE_HEAT_EXCHANGER_SPECS,
   },
   {
     name: "Milk Pump & Filter",
     purpose: "Pumps and filters milk during processing.",
-    image: "/images/machines/GALLERY-06.webp",
-    gallery: ["/images/machines/GALLERY-06.webp"],
+    image: "/images/machines/Machines/GALLERY-06.webp",
+    gallery: ["/images/machines/Machines/GALLERY-06.webp"],
     features: [
       "Positive displacement technology",
       "Easy integration",
@@ -195,8 +195,8 @@ const RAW_MACHINES = [
   {
     name: "Hardening Tunnel",
     purpose: "Rapidly hardens ice cream and frozen products.",
-    image: "/images/machines/GALLERY-07.webp",
-    gallery: ["/images/machines/GALLERY-07.webp"],
+    image: "/images/machines/Machines/GALLERY-07.webp",
+    gallery: ["/images/machines/Machines/GALLERY-07.webp"],
     features: [
       "Specially designed for rapid hardening of candy and ice cream",
       "Robust and elegant design",
@@ -227,8 +227,8 @@ const RAW_MACHINES = [
   {
     name: "Continuous Freezer",
     purpose: "Continuously freezes and aerates ice cream mix.",
-    image: "/images/machines/GALLERY-08.webp",
-    gallery: ["/images/machines/GALLERY-08.webp"],
+    image: "/images/machines/Machines/GALLERY-08.webp",
+    gallery: ["/images/machines/Machines/GALLERY-08.webp"],
     features: [
       "High-conductivity metal hard chrome-plated cylinder",
       "Hollow two-piece construction dasher",
@@ -256,16 +256,16 @@ const RAW_MACHINES = [
     name: "Plate Heat Exchanger",
     slug: "plate-heat-exchanger-09",
     purpose: "Heats or cools process fluids through efficient heat transfer.",
-    image: "/images/machines/GALLERY-09.webp",
-    gallery: ["/images/machines/GALLERY-09.webp"],
+    image: "/images/machines/Machines/GALLERY-09.webp",
+    gallery: ["/images/machines/Machines/GALLERY-09.webp"],
     features: PLATE_HEAT_EXCHANGER_FEATURES,
     specifications: PLATE_HEAT_EXCHANGER_SPECS,
   },
   {
     name: "SS Mold of Kulfi & Chocobar",
     purpose: "Forms kulfi, ice candy and chocobar products.",
-    image: "/images/machines/GALLERY-10.webp",
-    gallery: ["/images/machines/GALLERY-10.webp"],
+    image: "/images/machines/Machines/GALLERY-10.webp",
+    gallery: ["/images/machines/Machines/GALLERY-10.webp"],
     features: [
       "High-quality stainless steel construction",
       "Precision engineering",
@@ -283,8 +283,8 @@ const RAW_MACHINES = [
   {
     name: "Cup & Cone Filling",
     purpose: "Fills ice cream into cups and cones.",
-    image: "/images/machines/GALLERY-11.webp",
-    gallery: ["/images/machines/GALLERY-11.webp"],
+    image: "/images/machines/Machines/GALLERY-11.webp",
+    gallery: ["/images/machines/Machines/GALLERY-11.webp"],
     features: [
       "Compact design",
       "Requires less floor space",
@@ -311,8 +311,8 @@ const RAW_MACHINES = [
   {
     name: "Fruit Freezer",
     purpose: "Processes and feeds wet and dry fruit ingredients into ice cream.",
-    image: "/images/machines/GALLERY-12.webp",
-    gallery: ["/images/machines/GALLERY-12.webp"],
+    image: "/images/machines/Machines/GALLERY-12.webp",
+    gallery: ["/images/machines/Machines/GALLERY-12.webp"],
     features: [
       "Separate hopper with agitator for wet and dry ingredients",
       "SS 304 contact parts",
@@ -338,16 +338,16 @@ const RAW_MACHINES = [
     name: "Cooling Tower",
     slug: "cooling-tower-13",
     purpose: "Removes heat from process water.",
-    image: "/images/machines/GALLERY-13.webp",
-    gallery: ["/images/machines/GALLERY-13.webp"],
+    image: "/images/machines/Machines/GALLERY-13.webp",
+    gallery: ["/images/machines/Machines/GALLERY-13.webp"],
     features: COOLING_TOWER_FEATURES,
     specifications: COOLING_TOWER_SPECS,
   },
   {
     name: "Servo HMI Pouch Packing Machine",
     purpose: "Automatically fills and seals pouches.",
-    image: "/images/machines/GALLERY-14.webp",
-    gallery: ["/images/machines/GALLERY-14.webp"],
+    image: "/images/machines/Machines/GALLERY-14.webp",
+    gallery: ["/images/machines/Machines/GALLERY-14.webp"],
     features: [
       "Low maintenance and easy access",
       "Advanced servo motor control",
@@ -375,8 +375,8 @@ const RAW_MACHINES = [
   {
     name: "High Pressure Homogenizer",
     purpose: "Homogenizes milk, ice cream and juice under high pressure.",
-    image: "/images/machines/GALLERY-15.webp",
-    gallery: ["/images/machines/GALLERY-15.webp"],
+    image: "/images/machines/Machines/GALLERY-15.webp",
+    gallery: ["/images/machines/Machines/GALLERY-15.webp"],
     features: [
       "Pressure adjustment by hand wheel with imported springs",
       "Sterlite-coated seat with ball-type NRV",
@@ -406,8 +406,8 @@ const RAW_MACHINES = [
   {
     name: "Ice Candy Making Machine",
     purpose: "Produces frozen ice candies and popsicles.",
-    image: "/images/machines/GALLERY-16.webp",
-    gallery: ["/images/machines/GALLERY-16.webp"],
+    image: "/images/machines/Machines/GALLERY-16.webp",
+    gallery: ["/images/machines/Machines/GALLERY-16.webp"],
     features: [
       "Inner tank SS 316/304",
       "Outer tank SS 304",
@@ -434,8 +434,8 @@ const RAW_MACHINES = [
   {
     name: "Chocolate & Defrost Tank",
     purpose: "Stores, mixes and heats chocolate sauce and food products.",
-    image: "/images/machines/GALLERY-17.webp",
-    gallery: ["/images/machines/GALLERY-17.webp"],
+    image: "/images/machines/Machines/GALLERY-17.webp",
+    gallery: ["/images/machines/Machines/GALLERY-17.webp"],
     features: [
       "Temperature control system",
       "Easy cleaning and maintenance",
@@ -455,8 +455,8 @@ const RAW_MACHINES = [
   {
     name: "Glycol Deep Freezer",
     purpose: "Provides low-temperature storage for frozen products.",
-    image: "/images/machines/GALLERY-18.webp",
-    gallery: ["/images/machines/GALLERY-18.webp"],
+    image: "/images/machines/Machines/GALLERY-18.webp",
+    gallery: ["/images/machines/Machines/GALLERY-18.webp"],
     features: [
       "Mobile and compact design",
       "High-performance compressor",
@@ -478,8 +478,8 @@ const RAW_MACHINES = [
   {
     name: "Cold Room & Blast Room",
     purpose: "Provides controlled cold storage and rapid product freezing.",
-    image: "/images/machines/GALLERY-19.webp",
-    gallery: ["/images/machines/GALLERY-19.webp"],
+    image: "/images/machines/Machines/GALLERY-19.webp",
+    gallery: ["/images/machines/Machines/GALLERY-19.webp"],
     features: [
       "Precise temperature control",
       "Heavy-duty compressor",
@@ -505,8 +505,8 @@ const RAW_MACHINES = [
     name: "Refrigerated Van & TDU",
     purpose:
       "Transports frozen and temperature-sensitive products under controlled temperatures.",
-    image: "/images/machines/GALLERY-20.webp",
-    gallery: ["/images/machines/GALLERY-20.webp"],
+    image: "/images/machines/Machines/GALLERY-20.webp",
+    gallery: ["/images/machines/Machines/GALLERY-20.webp"],
     features: [
       "Mobile and compact design",
       "High-performance compressor",
@@ -532,8 +532,8 @@ const RAW_MACHINES = [
   {
     name: "Flavour Tank",
     purpose: "Mixes and stores ice cream flavours.",
-    image: "/images/machines/GALLERY-21.webp",
-    gallery: ["/images/machines/GALLERY-21.webp"],
+    image: "/images/machines/Machines/GALLERY-21.webp",
+    gallery: ["/images/machines/Machines/GALLERY-21.webp"],
     features: [
       "Mobile design options",
       "Customizable features",
@@ -549,8 +549,8 @@ const RAW_MACHINES = [
   {
     name: "Glycol FOW Freezer",
     purpose: "Provides mobile, low-cost freezing for ice cream.",
-    image: "/images/machines/GALLERY-22.webp",
-    gallery: ["/images/machines/GALLERY-22.webp"],
+    image: "/images/machines/Machines/GALLERY-22.webp",
+    gallery: ["/images/machines/Machines/GALLERY-22.webp"],
     features: [
       "Mobile/freezer-on-wheels design",
       "Low initial cost",
@@ -564,8 +564,8 @@ const RAW_MACHINES = [
   {
     name: "FOW / Truck / E-Rickshaw",
     purpose: "Provides mobile refrigerated storage and ice cream distribution.",
-    image: "/images/machines/GALLERY-23.webp",
-    gallery: ["/images/machines/GALLERY-23.webp"],
+    image: "/images/machines/Machines/GALLERY-23.webp",
+    gallery: ["/images/machines/Machines/GALLERY-23.webp"],
     features: [
       "Mobile and compact design",
       "High-performance compressor",
@@ -581,39 +581,39 @@ const RAW_MACHINES = [
   {
     name: "Ice Cream Filling & Packaging Line",
     purpose: "Automates ice cream filling and packaging.",
-    image: "/images/machines/GALLERY-24.webp",
-    gallery: ["/images/machines/GALLERY-24.webp"],
+    image: "/images/machines/Machines/GALLERY-24.webp",
+    gallery: ["/images/machines/Machines/GALLERY-24.webp"],
   },
   {
     name: "Ice Cream Filling & Packaging Line",
     slug: "ice-cream-filling-packaging-line-25",
     purpose: "Automates ice cream filling and packaging.",
-    image: "/images/machines/GALLERY-25.webp",
-    gallery: ["/images/machines/GALLERY-25.webp"],
+    image: "/images/machines/Machines/GALLERY-25.webp",
+    gallery: ["/images/machines/Machines/GALLERY-25.webp"],
   },
   {
     name: "Ice Cream Cup Filling & Sealing Machine",
     purpose: "Fills and seals ice cream cups.",
-    image: "/images/machines/GALLERY-26.webp",
-    gallery: ["/images/machines/GALLERY-26.webp"],
+    image: "/images/machines/Machines/GALLERY-26.webp",
+    gallery: ["/images/machines/Machines/GALLERY-26.webp"],
   },
   {
     name: "Ice Cream Bar / Popsicle Production Line",
     purpose: "Produces ice cream bars and popsicles.",
-    image: "/images/machines/GALLERY-27.webp",
-    gallery: ["/images/machines/GALLERY-27.webp"],
+    image: "/images/machines/Machines/GALLERY-27.webp",
+    gallery: ["/images/machines/Machines/GALLERY-27.webp"],
   },
   {
     name: "Multi-Product Ice Cream Production Line",
     purpose: "Produces multiple ice cream product formats.",
-    image: "/images/machines/GALLERY-28.webp",
-    gallery: ["/images/machines/GALLERY-28.webp"],
+    image: "/images/machines/Machines/GALLERY-28.webp",
+    gallery: ["/images/machines/Machines/GALLERY-28.webp"],
   },
   {
     name: "Ice Cream Cone Filling & Packaging Line",
     purpose: "Fills and packages ice cream cones.",
-    image: "/images/machines/GALLERY-29.webp",
-    gallery: ["/images/machines/GALLERY-29.webp"],
+    image: "/images/machines/Machines/GALLERY-29.webp",
+    gallery: ["/images/machines/Machines/GALLERY-29.webp"],
   },
 ];
 

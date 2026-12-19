@@ -92,7 +92,10 @@ export default function TextReveal() {
     const ctx = gsap.context(() => {
       const found = [
         ...document.querySelectorAll(homePage ? `${HOME_TARGETS}, ${TARGETS}` : TARGETS),
-      ].filter((el) => !el.closest(SKIP) && el.textContent.trim());
+      ]
+        // Not rendered (display: none — e.g. the footer layout for the other
+        // breakpoint) can't be measured or split, so it's left alone.
+        .filter((el) => !el.closest(SKIP) && el.textContent.trim() && el.getClientRects().length);
       // Never split an element twice (e.g. a marked paragraph inside a
       // heading) — the outermost one owns the reveal.
       const targets = found.filter((el) => !found.some((o) => o !== el && o.contains(el)));

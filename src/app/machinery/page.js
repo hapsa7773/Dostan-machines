@@ -18,16 +18,27 @@ const MACHINE_IMAGES = [...MACHINES].sort(
   (a, b) => galleryNumber(a) - galleryNumber(b)
 );
 
+// The photos are not 3:2 (portrait, near-square or very wide), so inside the
+// 3:2 card object-contain left the card background showing as side bands.
+// Each card uses a 3:2 version of its photo (public/images/machines/Machines/
+// extended/, built from the same file): the original sits unscaled in the
+// centre and its own studio wall/floor is continued out to the card edges.
+function cardImage(machine) {
+  return machine.image
+    .replace('/images/machines/Machines/', '/images/machines/Machines/extended/')
+    .replace(/\.(png|webp)$/, '.webp');
+}
+
 function MachineCard({ machine }) {
   return (
     <Link href={`/machinery/${machine.slug}`}>
-      <div className="group relative aspect-[3/2] bg-line">
+      <div className="group relative aspect-[3/2] machine-stage">
         <ImageWithSkeleton
-          src={machine.image}
+          src={cardImage(machine)}
           alt={machine.name}
           fill
           sizes="(min-width: 640px) 50vw, 100vw"
-          className="object-contain"
+          className="object-cover"
         />
         <div className="absolute inset-0 flex items-center justify-center bg-ink/50 opacity-0 backdrop-blur-sm transition-opacity duration-300 ease-out group-hover:opacity-100">
           <span className="text-sm font-bold uppercase tracking-wide text-surface">
@@ -35,9 +46,11 @@ function MachineCard({ machine }) {
           </span>
         </div>
       </div>
-      <div className="mt-3 flex items-start justify-between gap-6">
-        <p className="shrink-0 text-xs">{machine.name}</p>
-        <p className="max-w-[70%] text-justify text-xs opacity-70">
+      {/* Name and purpose side by side from sm up; stacked on phones, where
+          the cards are too narrow for both on one row. */}
+      <div className="mt-3 flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+        <p className="text-xs sm:shrink-0">{machine.name}</p>
+        <p className="text-xs opacity-70 sm:max-w-[70%] sm:text-justify">
           {machine.purpose}
         </p>
       </div>

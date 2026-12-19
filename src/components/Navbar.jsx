@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import {
+  ArrowRight,
   ArrowUpRight,
   Check,
   ChevronDown,
@@ -17,6 +18,7 @@ import {
 import { handleAnchorClick } from "@/lib/scrollToHash";
 import { getWhatsAppLink } from "@/lib/whatsapp";
 import { findMachineByImage } from "@/data/machines";
+import Button from "@/components/Button";
 
 // Every Solutions entry is an existing homepage section; descriptions are
 // condensed from that section's own copy.
@@ -51,12 +53,12 @@ const SOLUTION_LINKS = [
 // The same six machines the homepage's Product Categories section features,
 // looked up from the catalogue so names, purposes and links never drift.
 const FEATURED_MACHINES = [
-  "/images/machines/GALLERY-01.webp",
-  "/images/machines/GALLERY-02.webp",
-  "/images/machines/GALLERY-03.webp",
-  "/images/machines/GALLERY-04.webp",
-  "/images/machines/GALLERY-05.webp",
-  "/images/machines/GALLERY-06.webp",
+  "/images/machines/Machines/GALLERY-01.webp",
+  "/images/machines/Machines/GALLERY-02.webp",
+  "/images/machines/Machines/GALLERY-03.webp",
+  "/images/machines/Machines/GALLERY-04.webp",
+  "/images/machines/Machines/GALLERY-05.webp",
+  "/images/machines/Machines/GALLERY-06.webp",
 ]
   .map(findMachineByImage)
   .filter(Boolean);
@@ -95,15 +97,23 @@ const DROPDOWN = {
 
 const pad = (n) => String(n).padStart(2, "0");
 
+// Dropdown rows: a soft tile lights up behind the hovered/focused row.
+const menuItemClasses =
+  "group/item flex rounded-[0.6rem] px-3.5 py-3.5 outline-none transition-colors duration-300 hover:bg-white/[0.05] focus-visible:bg-white/[0.05]";
+const menuLabelClasses =
+  "text-sm font-medium text-surface transition-colors duration-300 group-hover/item:text-accent group-focus-visible/item:text-accent";
+const menuArrowClasses =
+  "h-3.5 w-3.5 shrink-0 -translate-x-1 text-accent opacity-0 transition-all duration-300 group-hover/item:translate-x-0 group-hover/item:opacity-100 group-focus-visible/item:translate-x-0 group-focus-visible/item:opacity-100";
+
 // Navbar call/chat icon buttons: on hover (or while the phone popover is
-// open) an ink circle grows from the point where the pointer entered and
+// open) a light circle grows from the point where the pointer entered and
 // shrinks back toward where it left; keyboard focus grows it from the
 // centre. The circle is 3× the button width, so it covers the button from
 // any origin point.
 const iconButtonClasses =
-  "group/icon relative flex items-center justify-center overflow-hidden rounded-[0.7rem] border border-ink/20 p-2.5 text-ink transition-[color,border-color] duration-300 ease-out hover:border-ink hover:text-surface focus-visible:border-ink focus-visible:text-surface aria-expanded:border-ink aria-expanded:text-surface";
+  "group/icon relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-[0.6rem] border border-white/15 text-surface/85 outline-none transition-[color,border-color] duration-300 ease-out hover:border-surface hover:text-ink focus-visible:border-surface focus-visible:text-ink aria-expanded:border-surface aria-expanded:text-ink";
 const iconButtonFillClasses =
-  "pointer-events-none absolute left-[var(--fill-x,50%)] top-[var(--fill-y,50%)] aspect-square w-[300%] -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-ink transition-transform duration-300 ease-out group-hover/icon:scale-100 group-focus-visible/icon:scale-100 group-aria-expanded/icon:scale-100";
+  "pointer-events-none absolute left-[var(--fill-x,50%)] top-[var(--fill-y,50%)] aspect-square w-[300%] -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-surface transition-transform duration-300 ease-out group-hover/icon:scale-100 group-focus-visible/icon:scale-100 group-aria-expanded/icon:scale-100";
 
 // Records where the pointer crossed the button's edge, as the fill origin.
 function trackFillOrigin(e) {
@@ -149,24 +159,24 @@ function NavItemLink({ href, onNavigate, children, ...props }) {
 
 function SolutionsPanel({ onNavigate }) {
   return (
-    <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-10">
-      <ul className="grid grid-cols-2 gap-x-8">
+    <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-6">
+      <ul className="grid grid-cols-2 gap-x-2 gap-y-1">
         {SOLUTION_LINKS.map((link, i) => (
           <li key={link.href} data-menu-item>
             <NavItemLink
               href={link.href}
               onNavigate={onNavigate}
-              className="group/item flex gap-4 border-b border-line/15 py-4 outline-none"
+              className={`${menuItemClasses} gap-4`}
             >
               <span className="pt-1 font-mono text-[0.65rem] tracking-[0.2em] text-accent">
                 {pad(i + 1)}
               </span>
               <span className="flex-1">
-                <span className="flex items-center justify-between gap-3 text-sm font-medium text-ink transition-colors duration-300 group-hover/item:text-accent group-focus-visible/item:text-accent">
+                <span className={`flex items-center justify-between gap-3 ${menuLabelClasses}`}>
                   {link.label}
-                  <ArrowUpRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all duration-300 group-hover/item:translate-x-0 group-hover/item:opacity-100 group-focus-visible/item:translate-x-0 group-focus-visible/item:opacity-100" />
+                  <ArrowUpRight className={menuArrowClasses} />
                 </span>
-                <span className="mt-1 block text-xs leading-relaxed text-ink/50">
+                <span className="mt-1 block text-xs leading-relaxed text-surface/45">
                   {link.description}
                 </span>
               </span>
@@ -177,7 +187,7 @@ function SolutionsPanel({ onNavigate }) {
 
       <div
         data-menu-item
-        className="flex flex-col justify-between gap-8 rounded-[0.7rem] bg-ink p-7 text-surface"
+        className="relative flex flex-col justify-between gap-8 overflow-hidden rounded-[0.7rem] border border-white/10 bg-[radial-gradient(120%_90%_at_100%_0%,rgb(215_25_32/0.28),transparent_60%)] bg-white/[0.03] p-7 text-surface"
       >
         <div>
           <p className="font-mono text-[0.65rem] uppercase tracking-[0.2em] text-accent">
@@ -186,7 +196,7 @@ function SolutionsPanel({ onNavigate }) {
           <p className="mt-3 text-lg font-medium leading-snug">
             Planning a complete production line?
           </p>
-          <p className="mt-2 text-xs leading-relaxed text-surface/60">
+          <p className="mt-2 text-xs leading-relaxed text-surface/55">
             Tell us your product, capacity and layout — we&apos;ll scope the
             right solution.
           </p>
@@ -194,7 +204,7 @@ function SolutionsPanel({ onNavigate }) {
         <Link
           href="/quotation"
           onClick={onNavigate}
-          className="group/cta flex items-center justify-between border-t border-surface/15 pt-4 text-sm font-medium transition-colors duration-300 hover:text-accent"
+          className="group/cta flex items-center justify-between border-t border-white/10 pt-4 text-sm font-medium transition-colors duration-300 hover:text-accent"
         >
           Discuss your project
           <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
@@ -219,9 +229,9 @@ function MachineryPanel({ onNavigate }) {
   }, [preview]);
 
   return (
-    <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-10">
+    <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-6">
       <div className="flex flex-col">
-        <ul className="grid grid-cols-2 gap-x-8">
+        <ul className="grid grid-cols-2 gap-x-2 gap-y-1">
           {FEATURED_MACHINES.map((machine) => (
             <li key={machine.slug} data-menu-item>
               <Link
@@ -229,26 +239,27 @@ function MachineryPanel({ onNavigate }) {
                 onClick={onNavigate}
                 onPointerEnter={() => setPreview(machine)}
                 onFocus={() => setPreview(machine)}
-                className="group/item flex items-start justify-between gap-3 border-b border-line/15 py-4 outline-none"
+                className={`${menuItemClasses} items-start justify-between gap-3`}
               >
                 <span>
-                  <span className="block text-sm font-medium text-ink transition-colors duration-300 group-hover/item:text-accent group-focus-visible/item:text-accent">
-                    {machine.name}
-                  </span>
-                  <span className="mt-1 block text-xs leading-relaxed text-ink/50">
+                  <span className={`block ${menuLabelClasses}`}>{machine.name}</span>
+                  <span className="mt-1 block text-xs leading-relaxed text-surface/45">
                     {machine.purpose}
                   </span>
                 </span>
-                <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 shrink-0 -translate-x-1 text-accent opacity-0 transition-all duration-300 group-hover/item:translate-x-0 group-hover/item:opacity-100 group-focus-visible/item:translate-x-0 group-focus-visible/item:opacity-100" />
+                <ArrowUpRight className={`mt-0.5 ${menuArrowClasses}`} />
               </Link>
             </li>
           ))}
         </ul>
-        <div data-menu-item className="mt-6 flex items-center justify-between gap-8">
+        <div
+          data-menu-item
+          className="mx-3.5 mt-4 flex items-center justify-between gap-8 border-t border-white/10 pt-5"
+        >
           <Link
             href="/machinery"
             onClick={onNavigate}
-            className="group/all flex items-center gap-2 text-sm font-medium text-ink transition-colors duration-300 hover:text-accent"
+            className="group/all flex items-center gap-2 text-sm font-medium text-surface transition-colors duration-300 hover:text-accent"
           >
             View all machinery
             <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/all:translate-x-0.5 group-hover/all:-translate-y-0.5" />
@@ -256,7 +267,7 @@ function MachineryPanel({ onNavigate }) {
           <Link
             href={PLANT_LINK.href}
             onClick={onNavigate}
-            className="group/plant flex items-center gap-2 text-sm font-medium text-accent transition-colors duration-300 hover:text-ink"
+            className="group/plant flex items-center gap-2 text-sm font-medium text-accent transition-colors duration-300 hover:text-surface"
           >
             {PLANT_LINK.label}
             <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover/plant:translate-x-0.5 group-hover/plant:-translate-y-0.5" />
@@ -266,7 +277,7 @@ function MachineryPanel({ onNavigate }) {
 
       <div
         data-menu-item
-        className="relative overflow-hidden rounded-[0.7rem] bg-[radial-gradient(ellipse_at_center,#ffffff_35%,#ecece9_100%)]"
+        className="relative overflow-hidden rounded-[0.7rem] border border-white/10 machine-stage"
       >
         {preview && (
           <div ref={previewRef} className="absolute inset-0">
@@ -276,7 +287,7 @@ function MachineryPanel({ onNavigate }) {
               alt=""
               fill
               sizes="320px"
-              className="object-contain p-8 pb-14"
+              className="object-contain p-4 pb-11"
             />
             <p className="absolute inset-x-5 bottom-4 truncate text-xs text-ink/50">
               {preview.name}
@@ -668,34 +679,36 @@ export default function Navbar() {
         aria-label="Main"
         onPointerLeave={(e) => e.pointerType === "mouse" && scheduleClose()}
         onPointerEnter={() => clearTimeout(closeTimerRef.current)}
-        className={`relative z-10 flex items-center justify-between gap-6 rounded-md border px-6 py-3 transition-[background-color,border-color,box-shadow,backdrop-filter,color] duration-500 ease-out sm:px-8 ${
+        className={`relative z-10 flex items-center justify-between gap-4 rounded-[0.85rem] border py-2 pl-2 pr-3 text-surface transition-[background-color,border-color,box-shadow] duration-500 ease-out lg:pr-2 ${
           isOpen
-            ? "border-transparent bg-transparent text-surface shadow-none"
+            ? "border-transparent bg-transparent shadow-none"
             : scrolled || activeMenu
-              ? "border-line/25 bg-surface/85 text-ink shadow-[0_8px_30px_-12px_rgba(17,19,21,0.18)] backdrop-blur-xl"
-              : "border-line/15 bg-surface/60 text-ink shadow-[0_4px_24px_-12px_rgba(17,19,21,0.10)] backdrop-blur-lg"
+              ? "border-white/10 bg-[#0c0e0f]/[0.97] shadow-[0_14px_40px_-16px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+              : "border-white/10 bg-[#0c0e0f]/[0.94] shadow-[0_8px_30px_-16px_rgba(0,0,0,0.45)] backdrop-blur-lg"
         }`}
       >
-        <Link href="/" onClick={closeMenus} className="flex shrink-0 items-center gap-2">
-          <Image
-            src="/logos/logo-01.svg"
-            alt="Dostan Machines"
-            width={28}
-            height={27}
-            className="h-6 w-auto"
-          />
-          <span className="text-lg font-semibold">Dostan Machines</span>
+        <Link href="/" onClick={closeMenus} className="flex shrink-0 items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-[0.6rem] border border-white/10 bg-white/[0.04]">
+            <Image
+              src="/logos/logo-01-light.svg"
+              alt="Dostan Machines"
+              width={28}
+              height={27}
+              className="h-5 w-auto"
+            />
+          </span>
+          <span className="text-[1.05rem] font-semibold tracking-tight">Dostan Machines</span>
         </Link>
 
         {/* Sliding highlight shared by every desktop link — see moveIndicator. */}
         <span
           ref={indicatorRef}
           aria-hidden="true"
-          className="pointer-events-none invisible absolute left-0 top-0 hidden rounded-[0.6rem] bg-ink/[0.06] lg:block"
+          className="pointer-events-none invisible absolute left-0 top-0 hidden rounded-[0.5rem] bg-white/[0.08] lg:block"
         />
 
         <ul
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-0.5 rounded-[0.7rem] border border-white/10 bg-white/[0.03] p-1 lg:flex"
           onPointerEnter={() => (hoveringLinksRef.current = true)}
           onPointerLeave={() => {
             hoveringLinksRef.current = false;
@@ -707,8 +720,8 @@ export default function Navbar() {
         >
           {NAV_LINKS.map((link) => {
             const active = isActive(pathname, link);
-            const itemClasses = `relative flex items-center gap-1.5 rounded-[0.6rem] px-3.5 py-2 text-sm font-medium transition-colors duration-300 ${
-              active || activeMenu === link.menu ? "text-ink" : "text-ink/70 hover:text-ink"
+            const itemClasses = `relative flex items-center gap-1.5 whitespace-nowrap rounded-[0.5rem] px-2.5 py-1.5 text-[0.85rem] font-medium outline-none xl:px-3.5 transition-colors duration-300 ${
+              active || activeMenu === link.menu ? "text-surface" : "text-surface/70 hover:text-surface"
             }`;
             const indicatorProps = {
               "data-nav-item": "",
@@ -758,7 +771,7 @@ export default function Navbar() {
                   <ChevronDown
                     aria-hidden="true"
                     className={`h-3.5 w-3.5 transition-transform duration-300 ${
-                      expanded ? "rotate-180 text-accent" : ""
+                      expanded ? "rotate-180 text-accent" : "text-surface/50"
                     }`}
                   />
                 </button>
@@ -781,9 +794,9 @@ export default function Navbar() {
                         really is 0. */}
                     <div
                       ref={panelRef}
-                      className="invisible overflow-hidden rounded-xl border border-line/20 bg-surface shadow-[0_30px_60px_-30px_rgba(17,19,21,0.35)]"
+                      className="invisible overflow-hidden rounded-[0.85rem] border border-white/10 bg-[#0c0e0f] text-surface shadow-[0_30px_60px_-24px_rgba(0,0,0,0.6)]"
                     >
-                      <div className="p-8">
+                      <div className="p-4">
                         <RenderedPanel onNavigate={closeMenus} />
                       </div>
                     </div>
@@ -794,7 +807,7 @@ export default function Navbar() {
           })}
         </ul>
 
-        <div className="hidden shrink-0 items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
           <div ref={contactRef} className="relative">
             <button
               type="button"
@@ -811,7 +824,7 @@ export default function Navbar() {
             </button>
 
             <div
-              className={`absolute right-0 top-full mt-2 origin-top-right rounded-xl bg-ink px-4 py-3 shadow-lg transition-all duration-200 ease-out ${
+              className={`absolute right-0 top-full mt-3 origin-top-right rounded-[0.7rem] border border-white/10 bg-[#0c0e0f] px-4 py-3 shadow-[0_20px_40px_-16px_rgba(0,0,0,0.6)] transition-all duration-200 ease-out ${
                 contactOpen
                   ? "translate-y-0 scale-100 opacity-100"
                   : "pointer-events-none -translate-y-1 scale-95 opacity-0"
@@ -851,14 +864,18 @@ export default function Navbar() {
             <span aria-hidden="true" className={iconButtonFillClasses} />
             <MessageCircle className="relative h-4 w-4" />
           </a>
+          <span aria-hidden="true" className="mx-2 h-6 w-px bg-white/15" />
           <Link
             href="/quotation"
             onClick={closeMenus}
             aria-current={quoteActive ? "page" : undefined}
-            className="group flex items-center gap-2 rounded-[0.7rem] bg-gradient-to-br from-[#D71920] to-[#111315] px-6 py-2.5 text-center text-sm font-bold uppercase tracking-wide text-surface transition-opacity duration-300 hover:opacity-90"
+            className="group/quote flex h-10 items-center gap-2.5 rounded-[0.6rem] bg-accent pl-4 pr-3.5 font-mono text-[0.75rem] font-medium uppercase tracking-[0.08em] text-surface shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_6px_20px_-8px_rgb(215_25_32/0.7)] outline-none transition-[background-color,box-shadow] duration-300 hover:bg-[#bf151b] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent"
           >
             Get a Quote
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowRight
+              aria-hidden="true"
+              className="h-4 w-4 transition-transform duration-300 ease-out group-hover/quote:translate-x-0.5 group-focus-visible/quote:translate-x-0.5"
+            />
           </Link>
         </div>
 
@@ -1006,16 +1023,16 @@ export default function Navbar() {
             </ul>
 
             <div className="mt-auto flex flex-col gap-6 pt-12">
-              <Link
+              <Button
                 data-overlay-fade
                 href="/quotation"
                 onClick={closeMenus}
                 aria-current={quoteActive ? "page" : undefined}
-                className="group flex items-center justify-between rounded-[0.7rem] bg-accent px-6 py-4 text-sm font-bold uppercase tracking-wide text-surface transition-colors duration-300 hover:bg-[#b8141a]"
+                size="lg"
+                fullWidth
               >
                 Get a Quote
-                <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
+              </Button>
               <div
                 data-overlay-fade
                 className="flex flex-wrap items-center justify-between gap-4 text-sm text-surface/60"

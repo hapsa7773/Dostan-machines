@@ -102,7 +102,7 @@ export const DOSTAN_200_MACHINES = [
     description: "For milk, ice-cream mix and flavoured-milk circulation.",
     // The site's own pump + filter photo: the nameplate in the brochure's
     // photo (3 HP, 2900 RPM) contradicts the printed specification below.
-    image: "/images/machines/GALLERY-06.webp",
+    image: "/images/machines/Machines/GALLERY-06.webp",
     imageFit: "contain",
     applications: [
       "Pasteurized mix transfer",

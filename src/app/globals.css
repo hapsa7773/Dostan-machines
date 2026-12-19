@@ -157,3 +157,16 @@ body {
     @apply font-sans;
   }
 }
+
+/* Stage behind machine photography (images under /images/machines/Machines).
+   The photos are studio shots on a cool steel-grey backdrop; this gradient
+   follows their edge tones (lit wall at the top, darker mid, lighter floor),
+   so wherever object-contain leaves space the photo reads as one continuous
+   stage with a soft overhead spotlight. Apply only to machine-image boxes. */
+@utility machine-stage {
+  background-color: #aeb0c0;
+  background-image:
+    radial-gradient(70% 45% at 50% 0%, rgb(214 216 226 / 0.55), transparent 70%),
+    linear-gradient(180deg, #b1b3c4 0%, #acaebe 55%, #b8b9c6 100%);
+}
+

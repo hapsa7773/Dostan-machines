@@ -121,7 +121,11 @@ function MachineSection({ machine, index }) {
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-ink/60">{machine.description}</p>
         </div>
-        <div className="relative aspect-[4/5] w-full max-w-md overflow-hidden rounded-[1.25rem] bg-white lg:max-h-[calc(100svh-18rem)]">
+        <div
+          className={`relative aspect-[4/5] w-full max-w-md overflow-hidden rounded-[1.25rem] lg:max-h-[calc(100svh-18rem)] ${
+            machine.imageFit === "contain" ? "machine-stage" : "bg-white"
+          }`}
+        >
           <ImageWithSkeleton
             src={machine.image}
             alt={machine.name}
@@ -130,7 +134,7 @@ function MachineSection({ machine, index }) {
             // The contained photo has a near-white backdrop; the slight lift
             // makes it pure white, so its edges disappear into the tile.
             className={
-              machine.imageFit === "contain" ? "object-contain p-6 brightness-105" : "object-cover"
+              machine.imageFit === "contain" ? "object-contain" : "object-cover"
             }
           />
         </div>

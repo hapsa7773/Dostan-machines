@@ -4,22 +4,49 @@ import { useEffect, useRef, useState } from "react";
 import ImageWithSkeleton from "./ImageWithSkeleton";
 import { CornerDownRight } from "lucide-react";
 
+// Square (1:1) versions of the machine photos, to match the square tiles:
+// each original sits unscaled with its own studio wall/floor continued out
+// to the edges (public/images/machines/Machines/extended-1x1/), so the tiles
+// show the whole machine with no grey bands and nothing cropped.
 const SMALL_IMAGES = [
-  "/images/machines/GALLERY-21.webp",
-  "/images/machines/GALLERY-11.webp",
-  "/images/machines/GALLERY-01.webp",
+  "/images/machines/Machines/extended-1x1/GALLERY-21.webp",
+  "/images/machines/Machines/extended-1x1/GALLERY-11.webp",
+  "/images/machines/Machines/extended-1x1/GALLERY-01.webp",
 ];
 
 const LARGE_IMAGES = [
-  "/images/machines/GALLERY-14.webp",
-  "/images/machines/GALLERY-27.webp",
+  "/images/machines/Machines/extended-1x1/GALLERY-14.webp",
+  "/images/machines/Machines/extended-1x1/GALLERY-27.webp",
 ];
 
+// Site clips from real installations. Titles describe what each clip shows;
+// posters are frames from the clips, so the tiles are never blank before
+// the video loads.
 const VIDEOS = [
-  "/videos/installed/video_01.mp4",
-  "/videos/installed/video_02.mp4",
-  "/videos/installed/video_3.mp4",
-  "/videos/installed/video_4.mp4",
+  {
+    src: "/videos/installed/video_01.mp4",
+    poster: "/videos/installed/video_01-poster.webp",
+    title: "Cone & Cup Filling Line",
+    detail: "Ice cream cones filled and finished in line",
+  },
+  {
+    src: "/videos/installed/video_02.mp4",
+    poster: "/videos/installed/video_02-poster.webp",
+    title: "Cup Filling & Sealing",
+    detail: "Cups filled, sealed and ready to pack",
+  },
+  {
+    src: "/videos/installed/video_3.mp4",
+    poster: "/videos/installed/video_3-poster.webp",
+    title: "Cold Storage Room",
+    detail: "Insulated room, evaporators and condensing unit",
+  },
+  {
+    src: "/videos/installed/video_4.mp4",
+    poster: "/videos/installed/video_4-poster.webp",
+    title: "200 Ltr Plant, Sri Lanka",
+    detail: "Complete ice cream plant installation",
+  },
 ];
 
 export default function InstalledProjects() {
@@ -101,7 +128,7 @@ export default function InstalledProjects() {
       <div className="mt-[4rem] grid grid-cols-1 gap-8 sm:grid-cols-3 sm:gap-6">
         {SMALL_IMAGES.map((image, index) => (
           <div key={index}>
-            <div className="relative aspect-square bg-line">
+            <div className="relative aspect-square machine-stage">
               <ImageWithSkeleton
                 src={image}
                 alt=""
@@ -116,28 +143,69 @@ export default function InstalledProjects() {
 
       <div className="mt-[4rem] grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6">
         <div>
-          <div className="relative aspect-square bg-line">
+          <div className="relative aspect-square machine-stage">
             <ImageWithSkeleton
               src={LARGE_IMAGES[0]}
               alt=""
               fill
               sizes="(min-width: 640px) 50vw, 100vw"
-              className="object-contain"
+              className="object-cover"
             />
           </div>
         </div>
         <div>
-          <div className="relative aspect-square bg-line">
+          <div className="relative aspect-square machine-stage">
             <ImageWithSkeleton
               src={LARGE_IMAGES[1]}
               alt=""
               fill
               sizes="(min-width: 640px) 50vw, 100vw"
-              className="object-contain"
+              className="object-cover"
             />
           </div>
         </div>
       </div>
+
+      {/* On-site clips */}
+      <div className="mt-[6rem]">
+        <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/55">
+          <span aria-hidden="true" className="size-1.5 bg-accent" />
+          On site
+        </p>
+        <h2 className="mt-4 text-2xl leading-tight sm:text-3xl">Installations in motion</h2>
+      </div>
+
+      <ul data-reveal-skip className="mt-[2.5rem] grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        {VIDEOS.map((video, index) => (
+          <li key={video.src} className="group relative aspect-[9/16] overflow-hidden bg-ink">
+            <video
+              ref={(el) => (videoRefs.current[index] = el)}
+              data-index={index}
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              src={loadedVideos[index] ? video.src : undefined}
+              poster={video.poster}
+              aria-label={video.title}
+              autoPlay
+              loop
+              muted
+              playsInline
+              disablePictureInPicture
+              preload="none"
+            />
+
+            {/* Shade so the caption reads over any footage. */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/90 via-ink/40 to-transparent"
+            />
+
+            <div className="absolute inset-x-0 bottom-0 p-3 text-surface sm:p-4">
+              <p className="text-sm leading-tight sm:text-base">{video.title}</p>
+              <p className="mt-1 hidden text-[0.7rem] leading-snug text-surface/70 sm:block">{video.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
 
       <div className="mt-[4rem] flex justify-center">
         <a
@@ -146,24 +214,6 @@ export default function InstalledProjects() {
         >
           View all projects <CornerDownRight className="h-4 w-4" />
         </a>
-      </div>
-
-      <div className="mt-[4rem] grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-        {VIDEOS.map((src, index) => (
-          <video
-            key={src}
-            ref={(el) => (videoRefs.current[index] = el)}
-            data-index={index}
-            className="aspect-[9/16] w-full bg-line object-cover"
-            src={loadedVideos[index] ? src : undefined}
-            autoPlay
-            loop
-            muted
-            playsInline
-            disablePictureInPicture
-            preload="none"
-          />
-        ))}
       </div>
     </div>
   );

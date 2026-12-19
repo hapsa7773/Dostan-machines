@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { scrollTarget } from "@/lib/scrollToHash";
 
 const HOME_SCROLL_KEY = "dostan:home-scroll-y";
 
@@ -126,7 +127,7 @@ export default function SmoothScroll() {
       const id = window.location.hash.slice(1);
       const scrollToTarget = () => {
         const el = document.getElementById(id);
-        if (el) lenis.scrollTo(el, { offset: 0, immediate: false });
+        if (el) lenis.scrollTo(scrollTarget(el), { offset: 0, immediate: false });
       };
       const t = setTimeout(scrollToTarget, 300);
       return () => {

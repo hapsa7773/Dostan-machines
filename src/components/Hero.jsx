@@ -1,65 +1,29 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { preload } from "react-dom";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import HeroLoader from "./HeroLoader";
-import {
-  FRAME_COUNT,
-  FRAME_HEIGHT,
-  FRAME_WIDTH,
-  framePath,
-  getNearestFrame,
-  getServerSnapshot,
-  getSnapshot,
-  onFrameReady,
-  retryFailed,
-  setFocus,
-  subscribe,
-  warmFrames,
-} from "@/lib/heroFrames";
+import HeroShader from "./HeroShader";
 
-// Loading lives in lib/heroFrames. This component only plays the sequence:
-// the scroll animation is created once the critical frames (the opening
-// stretch plus keyframes across the whole sequence) are downloaded and
-// decoded, the first frame is painted, and only then is the loader
-// released. The rest keep loading in the background: until a frame
-// arrives, the nearest loaded one stands in for it, and the canvas is
-// redrawn the moment the right one lands.
+// One-screen hero: a continuously animated shader background (HeroShader,
+// time-driven, independent of scroll), the main heading and supporting copy
+// in the lower left, and the DOSTAN plant-to-delivery film (16:9) in the upper right under the
+// navbar.
+//
+// The intro loader still plays on the first site load. Its counter is
+// genuine: it tracks the hero's own assets — the shader's first frame and
+// the video's poster — and the loader leaves once both are on screen.
 
-// Canvas backing-store resolution cap — enough for the 1920×1080 frames to
-// stay sharp on high-DPI screens without oversizing the canvas beyond them.
-const MAX_DPR = 2;
-// The frame sequence finishes at this share of the pinned scroll range, so
-// the hero never releases into the next section before the animation has
-// played out. The handoff (all scrubbed, so it moves only with the scroll —
-// no timed delays):
-// - settle: for the rest of the pin the final frame drifts into a slow
-//   push-in instead of freezing;
-// - blend: a layer in the next section's background colour (surface) fades
-//   over the hero across the release — it's mostly there (~80%) as the pin
-//   lets go, so the hero starts scrolling away without waiting on a fully
-//   white screen, and finishes fading on its way out. The next heading's
-//   line reveal (TextReveal) picks up as it enters.
-const SEQUENCE_END = 0.9;
-const SETTLE_SCALE = 1.04;
-// Blend range, in viewport heights relative to the pin's release.
-const BLEND_BEFORE_RELEASE = 0.6;
-const BLEND_AFTER_RELEASE = 0.3;
-// Frames track the scroll position exactly (no extra scrub lag), which is
-// what guarantees the last frame is showing before the hero releases, even
-// on a fast flick. Motion stays smooth: Lenis already eases wheel scrolling
-// on desktop, and touch scrolling has its own momentum on phones.
-const SCRUB_SMOOTHING = true;
-// Frames ahead (in the scroll direction) kept decoded during playback.
-const WARM_AHEAD = 8;
+// Encoded from the former scroll-sequence frames 21–762.
+const VIDEO_SRC = "/videos/hero/dostan-plant.mp4";
+const VIDEO_POSTER = "/videos/hero/dostan-plant-poster.webp";
+const ASSET_COUNT = 2;
 
 const noopSubscribe = () => () => {};
-const clampIndex = (i) => Math.max(0, Math.min(FRAME_COUNT - 1, Math.floor(i) || 0));
 
 // Blocks every way of scrolling (wheel, touch, keys, scrollbar) while the
-// loader is up — the hero isn't pinned yet, so any scroll would run past it.
+// loader is up.
 function lockScroll() {
   const block = (e) => {
     e.preventDefault();
@@ -85,262 +49,171 @@ function lockScroll() {
 }
 
 export default function Hero() {
-  const canvasRef = useRef(null);
-  const parentRef = useRef(null);
-  const pinRef = useRef(null);
-  const blendRef = useRef(null);
-  const frames = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  // Set once the scroll animation exists and the first frame is on screen.
-  const [sequenceReady, setSequenceReady] = useState(false);
-  // True only while this render is part of the initial page load (server
-  // render + hydration); false when Hero mounts after a client-side
-  // navigation, e.g. clicking the navbar logo. The loader belongs to the
-  // first site load only: arriving at Home from another page always goes
-  // straight to the hero, even if no frames are loaded yet (the visitor
-  // landed elsewhere first) — they then stream in behind the live hero.
+  const contentRef = useRef(null);
+  const videoRef = useRef(null);
+  // True only during the initial page load (server render + hydration); the
+  // loader belongs to the first site load, not to client-side navigation
+  // back to Home.
   const isInitialLoad = useSyncExternalStore(
     noopSubscribe,
     () => false,
     () => true
   );
   const [showLoader, setShowLoader] = useState(isInitialLoad);
-  // With the loader: play once the critical frames are in. Without it: play
-  // from the start, so the hero is pinned and scrollable straight away.
-  const canPlay = frames.criticalReady || !showLoader;
+  // The entrance starts as the loader uncovers the hero (onReveal), before
+  // its exit has fully finished; without a loader it starts straight away.
+  const [introStarted, setIntroStarted] = useState(!isInitialLoad);
+  const [shaderReady, setShaderReady] = useState(false);
+  const [posterReady, setPosterReady] = useState(false);
+  const loaded = Number(shaderReady) + Number(posterReady);
 
-  // Emits a <link rel="preload" as="image" fetchpriority="high"> into the
-  // document <head> during the server render itself, so the browser's HTML
-  // preload scanner starts fetching frame 0 immediately — the frame store's
-  // own request for the same URL is then served from it.
-  preload(framePath(0), { as: "image", fetchPriority: "high" });
+  // Start fetching the poster from the server-rendered <head>.
+  preload(VIDEO_POSTER, { as: "image", fetchPriority: "high" });
 
-  // Nothing scrolls until the loader is gone.
   useEffect(() => {
     if (!showLoader) return;
     return lockScroll();
   }, [showLoader]);
 
-  // Playback: see canPlay above.
+  // Poster downloaded and decoded (a failed load doesn't hold the loader).
   useEffect(() => {
-    if (!canPlay) return;
-    gsap.registerPlugin(ScrollTrigger);
-    // Phones fire resize events whenever the address bar shows or hides
-    // while scrolling; refreshing ScrollTrigger on those would make the
-    // pinned hero jump. Real orientation/width changes still refresh.
-    ScrollTrigger.config({ ignoreMobileResize: true });
-
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-    const frameState = { currentIndex: 0 };
-    // The frame the scroll position calls for, and the one actually on the
-    // canvas (they differ while the wanted frame is still loading).
-    let wantedIndex = 0;
-    let lastDrawnIndex = -1;
+    const img = new Image();
+    img.src = VIDEO_POSTER;
     let cancelled = false;
-
-    // Only reallocates the canvas when its box actually changed — assigning
-    // width/height clears and reallocates it. Returns whether it resized.
-    //
-    // The frame is drawn to cover the viewport at `cover` CSS px per frame
-    // px; a backing store denser than 1 / cover only upsamples the same
-    // source pixels, costing fill time on every scroll update with no added
-    // detail. Sized from the canvas's own CSS box (h-screen), not
-    // innerHeight: on phones innerHeight changes with the address bar while
-    // 100vh doesn't, and a mismatched backing store would be stretched.
-    function setCanvasSize() {
-      const cssWidth = canvas.clientWidth || window.innerWidth;
-      const cssHeight = canvas.clientHeight || window.innerHeight;
-      const cover = Math.max(cssWidth / FRAME_WIDTH, cssHeight / FRAME_HEIGHT);
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR, Math.max(1, 1 / cover));
-      const width = Math.round(cssWidth * dpr);
-      const height = Math.round(cssHeight * dpr);
-      if (canvas.width === width && canvas.height === height) return false;
-      canvas.width = width;
-      canvas.height = height;
-      return true;
-    }
-
-    // Draws the frame for `index` (clamped) — or, while that one is still
-    // loading, the nearest frame that has loaded, so the canvas never goes
-    // blank or stalls on a far-off frame. The frame cover-fills the canvas,
-    // so nothing needs clearing first.
-    function drawFrame(index) {
-      index = clampIndex(index);
-      const direction = index >= wantedIndex ? 1 : -1;
-      wantedIndex = index;
-      // Background loading fetches what's just ahead of the playhead next.
-      setFocus(index, direction);
-      const frame = getNearestFrame(index);
-      if (!frame) return false;
-      // Scrub fires many updates per frame index — skip repainting the same
-      // frame unless a resize cleared the canvas.
-      if (!setCanvasSize() && frame.index === lastDrawnIndex) return true;
-      const scale = Math.max(canvas.width / FRAME_WIDTH, canvas.height / FRAME_HEIGHT);
-      const w = FRAME_WIDTH * scale;
-      const h = FRAME_HEIGHT * scale;
-      try {
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(frame.img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-      } catch (err) {
-        if (process.env.NODE_ENV !== "production") console.warn(`[hero frames] drawing frame ${frame.index} failed:`, err);
-        return false;
-      }
-      lastDrawnIndex = frame.index;
-      warmFrames(index, direction, WARM_AHEAD);
-      return true;
-    }
-
-    // A frame just finished loading in the background: if it's closer to
-    // the wanted frame than what's on the canvas, swap it in. Runs outside
-    // React — no re-render per frame.
-    const stopFrameListener = onFrameReady((index) => {
-      if (lastDrawnIndex === wantedIndex) return;
-      // -1: nothing on the canvas yet, so any frame is an improvement.
-      if (lastDrawnIndex === -1 || Math.abs(index - wantedIndex) < Math.abs(lastDrawnIndex - wantedIndex)) {
-        drawFrame(wantedIndex);
-      }
-    });
-
-    // 1. Paint frame 0 so the hero has its opening frame before anything
-    //    else happens.
-    drawFrame(0);
-
-    // 2. The scroll animation (frames still loading fill in while it plays).
-    const gsapCtx = gsap.context(() => {
-      gsap
-        .timeline({
-          scrollTrigger: {
-            trigger: parentRef.current,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: SCRUB_SMOOTHING,
-            pin: pinRef.current,
-            pinSpacing: false,
-            anticipatePin: 1,
-          },
-        })
-        .to(frameState, {
-          currentIndex: FRAME_COUNT - 1,
-          ease: "none",
-          duration: SEQUENCE_END,
-          // On the tween, not the ScrollTrigger: scrub keeps easing
-          // currentIndex after scrolling stops — drawing here paints every
-          // one of those steps, so the hero comes to rest on the frame that
-          // matches the scroll position.
-          onUpdate: () => drawFrame(frameState.currentIndex),
-        })
-        // Settle: the last frame eases into a slow push-in. A transform
-        // only — the canvas isn't redrawn or resized.
-        .fromTo(
-          canvas,
-          { scale: 1 },
-          { scale: SETTLE_SCALE, ease: "power1.out", duration: 1 - SEQUENCE_END, force3D: true },
-          SEQUENCE_END
-        );
-
-      // Blend: its own scroll range straddling the release (the pin ends
-      // when the track's bottom meets the viewport's bottom), so the fade
-      // carries on while the hero scrolls away.
-      gsap.fromTo(
-        blendRef.current,
-        { autoAlpha: 0 },
-        {
-          autoAlpha: 1,
-          ease: "power2.inOut",
-          scrollTrigger: {
-            trigger: parentRef.current,
-            start: `bottom ${(1 + BLEND_BEFORE_RELEASE) * 100}%`,
-            end: `bottom ${(1 - BLEND_AFTER_RELEASE) * 100}%`,
-            scrub: SCRUB_SMOOTHING,
-          },
-        }
-      );
-    });
-
-    // 3. Measure the scroll range against the settled layout, then draw the
-    //    frame for wherever the page actually is (normally the top; a Back
-    //    navigation can restore a position partway through the hero).
-    ScrollTrigger.refresh();
-    drawFrame(frameState.currentIndex);
-
-    // 4. Release the loader once that frame has reached the screen.
-    let raf2;
-    const raf1 = requestAnimationFrame(() => {
-      raf2 = requestAnimationFrame(() => {
-        if (cancelled) return;
-        if (lastDrawnIndex === -1) drawFrame(frameState.currentIndex);
-        if (lastDrawnIndex !== -1) setSequenceReady(true);
-      });
-    });
-
-    // Redraw (at the new backing-store size) whenever the canvas box itself
-    // changes — not on window resize: the pinned box only takes its new
-    // width once ScrollTrigger has re-pinned after the resize, and sizing
-    // before that leaves a stale, stretched canvas.
-    const resizeObserver = new ResizeObserver(() => drawFrame(frameState.currentIndex));
-    resizeObserver.observe(canvas);
-
-    // With ignoreMobileResize, ScrollTrigger on touch devices only refreshes
-    // when the width differs from the width it first saw — so rotating a
-    // phone to landscape and back never re-pins at the original width and
-    // the hero stays stuck at the landscape size. Refresh ourselves whenever
-    // the width really changed since the last refresh (height-only changes,
-    // i.e. the address bar, are still ignored).
-    let refreshedWidth = window.innerWidth;
-    const onRefresh = () => {
-      refreshedWidth = window.innerWidth;
-    };
-    let widthTimer;
-    const onWindowResize = () => {
-      clearTimeout(widthTimer);
-      widthTimer = setTimeout(() => {
-        if (window.innerWidth !== refreshedWidth) ScrollTrigger.refresh();
-      }, 250);
-    };
-    ScrollTrigger.addEventListener("refresh", onRefresh);
-    window.addEventListener("resize", onWindowResize);
-
+    img
+      .decode()
+      .catch(() => {})
+      .finally(() => !cancelled && setPosterReady(true));
     return () => {
       cancelled = true;
-      stopFrameListener();
-      cancelAnimationFrame(raf1);
-      cancelAnimationFrame(raf2);
-      clearTimeout(widthTimer);
-      resizeObserver.disconnect();
-      ScrollTrigger.removeEventListener("refresh", onRefresh);
-      window.removeEventListener("resize", onWindowResize);
-      gsapCtx.revert();
     };
-  }, [canPlay]);
+  }, []);
 
+  const handleShaderReady = useCallback(() => setShaderReady(true), []);
+  const handleLoaderReveal = useCallback(() => setIntroStarted(true), []);
   const handleLoaderExitComplete = useCallback(() => {
+    setIntroStarted(true);
     setShowLoader(false);
   }, []);
 
+  // The video plays only while the hero is on screen, and not at all with
+  // reduced motion (the poster stays as a still).
+  useEffect(() => {
+    const video = videoRef.current;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.pause();
+      video.removeAttribute("autoplay");
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
+  // Entrance once the loader is gone (or straight away when arriving from
+  // another page): heading lines rise out of their masks, then the copy
+  // and the video follow. While the loader is up (including its exit, which
+  // uncovers the hero) the same starting state is held by CSS — see
+  // data-intro below — so the text is never seen before it animates in.
+  // A layout effect, so the hidden start state is in place before the
+  // browser paints the commit that drops data-intro.
+  useLayoutEffect(() => {
+    if (!introStarted) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      gsap
+        .timeline({ defaults: { ease: "power3.out" } })
+        .from("[data-hero-line]", { yPercent: 110, duration: 1, stagger: 0.09 })
+        .from("[data-hero-fade]", { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.08 }, 0.35)
+        .from("[data-hero-video]", { autoAlpha: 0, scale: 0.96, duration: 1 }, 0.2);
+    }, contentRef);
+    return () => ctx.revert();
+  }, [introStarted]);
+
   return (
-    <section id="home" data-reveal-skip className="relative overflow-hidden bg-ink text-surface">
-      <div ref={parentRef} className="relative h-[700vh] w-full">
-        <div ref={pinRef} className="relative h-screen w-full overflow-hidden">
-          <canvas ref={canvasRef} className="h-screen w-full" />
-          {/* Handoff into the next section: fades in over the last stretch
-              of the pin and the release (see BLEND_BEFORE_RELEASE), in that section's background. */}
+    <section
+      id="home"
+      data-reveal-skip
+      className="relative overflow-hidden bg-[#08090a] text-surface"
+    >
+      <HeroShader onReady={handleShaderReady} />
+
+      {/* Below lg: the extra bottom padding keeps the wide intro text
+          clear of the floating WhatsApp button (bottom-5, 56px tall). */}
+      <div
+        ref={contentRef}
+        data-intro={introStarted ? undefined : "pending"}
+        className="relative flex min-h-svh flex-col motion-safe:data-[intro=pending]:[&_[data-hero-fade]]:invisible motion-safe:data-[intro=pending]:[&_[data-hero-line]]:translate-y-[110%] motion-safe:data-[intro=pending]:[&_[data-hero-video]]:invisible px-[2rem] pb-[5.5rem] pt-[6.5rem] sm:pb-[5rem] sm:pt-[7rem] lg:pb-[3rem]"
+      >
+        {/* Upper right, under the navbar. */}
+        <div className="flex justify-end lg:absolute lg:right-[2rem] lg:top-[7rem]">
           <div
-            ref={blendRef}
-            aria-hidden="true"
-            className="pointer-events-none invisible absolute inset-0 bg-surface"
-          />
+            data-hero-video
+            className="relative aspect-video w-[min(64vw,20rem)] overflow-hidden rounded-[0.7rem] bg-ink sm:w-[min(46vw,26rem)] lg:w-[min(34vw,60svh,30rem)]"
+          >
+            <video
+              ref={videoRef}
+              src={VIDEO_SRC}
+              poster={VIDEO_POSTER}
+              aria-label="DOSTAN ice cream plant, from engineering to delivery across India"
+              autoPlay
+              muted
+              loop
+              playsInline
+              disablePictureInPicture
+              disableRemotePlayback
+              preload="auto"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+        </div>
+
+        {/* Pushes the typography to the bottom of the screen. */}
+        <div className="min-h-[3rem] flex-1 lg:min-h-0" />
+
+        <div className="max-w-[68rem]">
+          <p
+            data-hero-fade
+            className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-surface/55"
+          >
+            <span aria-hidden="true" className="size-1.5 bg-accent" />
+            Food &amp; dairy processing machinery
+          </p>
+          <h1 className="mt-5 text-[clamp(2.6rem,min(6.6vw,11.5svh),6.75rem)] leading-[0.98] tracking-[-0.02em]">
+            <span className="block overflow-hidden pb-[0.06em]">
+              <span data-hero-line className="block">
+                Engineered for
+              </span>
+            </span>
+            <span className="block overflow-hidden pb-[0.06em]">
+              <span data-hero-line className="block text-line">
+                Reliable Production.
+              </span>
+            </span>
+          </h1>
+          <p
+            data-hero-fade
+            className="mt-6 max-w-[36rem] text-sm leading-relaxed text-surface/70 sm:text-base"
+          >
+            DOSTAN engineers reliable machinery and complete production
+            solutions for ice cream, dairy and food processing — designed,
+            manufactured, installed and supported under one roof.
+          </p>
         </div>
       </div>
 
       {showLoader && (
         <HeroLoader
-          loaded={frames.loaded}
-          total={frames.total}
-          ready={sequenceReady}
-          error={frames.error}
-          failed={frames.failed}
-          onRetry={retryFailed}
+          loaded={loaded}
+          total={ASSET_COUNT}
+          ready={shaderReady && posterReady}
+          error={false}
+          failed={0}
+          onRetry={() => {}}
+          onReveal={handleLoaderReveal}
           onExitComplete={handleLoaderExitComplete}
         />
       )}

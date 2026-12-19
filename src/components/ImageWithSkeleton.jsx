@@ -3,13 +3,14 @@
 import { useState } from "react";
 import Image from "next/image";
 
-export default function ImageWithSkeleton({ className = "", onLoad, ...props }) {
+export default function ImageWithSkeleton({ className = "", onLoad, alt = "", ...props }) {
   const [loaded, setLoaded] = useState(false);
 
   return (
     <>
       <Image
         {...props}
+        alt={alt}
         className={`${className} transition-opacity duration-500 ${
           loaded ? "opacity-100" : "opacity-0"
         }`}
