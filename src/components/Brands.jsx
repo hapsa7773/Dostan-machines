@@ -37,7 +37,7 @@ const pad = (n) => String(n).padStart(2, "0");
 
 export default function Brands() {
   return (
-    <section aria-labelledby="brands-heading" className="px-[2rem] py-[6rem]">
+    <section aria-labelledby="brands-heading" className="px-[2rem] py-[3.5rem] sm:py-[5rem] lg:py-[6rem]">
       <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
         <div>
           <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/55">
@@ -65,7 +65,7 @@ export default function Brands() {
         </div>
       </div>
 
-      <div className="relative mt-[4rem]">
+      <div className="relative mt-[2.5rem] sm:mt-[4rem]">
         {/* Faded grid lines — decorative layer, kept separate so the fade
             never touches the logo images themselves. */}
         <div
@@ -105,7 +105,7 @@ export default function Brands() {
         </ul>
       </div>
 
-      <div className="mt-[3rem] flex justify-center">
+      <div className="mt-[2rem] flex justify-center sm:mt-[3rem]">
         <Link
           href="/quotation"
           className="flex items-center gap-[0.4rem] text-sm font-medium text-accent transition-[gap,opacity] hover:gap-[0.6rem] hover:opacity-70"

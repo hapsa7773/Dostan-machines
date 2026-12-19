@@ -60,7 +60,7 @@ function MachineCard({ machine }) {
 
 export default function MachineryPage() {
   return (
-    <div className="px-[2rem] pt-[6.5rem] pb-[6rem]">
+    <div className="px-[2rem] pt-[6.5rem] pb-[3.5rem] sm:pb-[5rem] lg:pb-[6rem]">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <h1 className="text-3xl leading-tight sm:text-4xl lg:text-5xl">
           Machinery

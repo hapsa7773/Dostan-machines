@@ -124,7 +124,7 @@ function DesktopFooter() {
         </div>
       </div>
 
-      <div className="mt-[6rem] -mx-[2rem] flex items-center justify-center overflow-hidden px-4 pb-[4vw] sm:pb-[2vw]">
+      <div className="mt-[3.5rem] -mx-[2rem] sm:mt-[6rem] flex items-center justify-center overflow-hidden px-4 pb-[4vw] sm:pb-[2vw]">
         <h2
           data-reveal="chars"
           className="whitespace-nowrap text-[9vw] font-bold leading-none tracking-tight"
@@ -199,7 +199,7 @@ function CompactFooter() {
         </Column>
       </div>
 
-      <div className="mx-auto mt-[6rem] flex max-w-md flex-col items-center gap-3 text-center sm:mt-[8rem]">
+      <div className="mx-auto mt-[3.5rem] flex max-w-md flex-col items-center gap-3 text-center sm:mt-[8rem]">
         <h2 className="text-3xl font-normal sm:text-4xl">DOSTAN</h2>
         <p className="text-lg leading-snug sm:text-xl">
           DOSTAN engineers reliable machinery and complete production
@@ -207,7 +207,7 @@ function CompactFooter() {
         </p>
       </div>
 
-      <div className="-mx-[2rem] mt-[4rem] flex items-center justify-center overflow-hidden px-4 pb-[4vw] sm:mt-[6rem] sm:pb-[2vw]">
+      <div className="-mx-[2rem] mt-[2.5rem] flex items-center justify-center overflow-hidden px-4 pb-[4vw] sm:mt-[6rem] sm:pb-[2vw]">
         <h2
           data-reveal="chars"
           className="whitespace-nowrap text-[9vw] font-normal leading-none tracking-tight"
@@ -288,7 +288,7 @@ export default function Footer() {
       // rather than given its own entrance (the site-wide text reveal
       // skips it).
       data-reveal-skip
-      className="relative overflow-hidden bg-cover bg-center px-[2rem] pt-[5rem] text-white data-[sticky]:sticky data-[sticky]:-z-10 sm:pt-[6rem]"
+      className="relative overflow-hidden bg-cover bg-center px-[2rem] pt-[3.5rem] text-white data-[sticky]:sticky data-[sticky]:-z-10 sm:pt-[6rem]"
       style={{ backgroundImage: "url(/images/background/footerbg.webp)" }}
     >
       <DesktopFooter />

@@ -158,7 +158,7 @@ export default function FAQ() {
   const [value, setValue] = useState(DEFAULT_OPEN);
 
   return (
-    <div id="faq" className="px-[2rem] py-[6rem]">
+    <div id="faq" className="px-[2rem] py-[3.5rem] sm:py-[5rem] lg:py-[6rem]">
       <div className="flex flex-col gap-8 sm:flex-row">
         <h1 className="text-3xl leading-tight sm:w-1/4 sm:text-4xl lg:text-5xl">
           Frequently Asked Questions

@@ -55,7 +55,7 @@ export default function DostanAdvantage() {
   }, []);
 
   return (
-    <div id="dostan-advantage" className="px-[2rem] py-[6rem]">
+    <div id="dostan-advantage" className="px-[2rem] py-[3.5rem] sm:py-[5rem] lg:py-[6rem]">
       <div>
         <h1 className="text-3xl sm:text-4xl lg:text-5xl leading-tight">Why Dostan Machines</h1>
         <p data-reveal className="mt-[2rem] max-w-2xl text-left sm:text-justify text-[1.5rem] leading-[2rem] opacity-70 tracking-tight">
@@ -63,7 +63,7 @@ export default function DostanAdvantage() {
         </p>
       </div>
 
-      <div className="mt-[5rem] flex flex-col items-start gap-8 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-[2.5rem] flex flex-col sm:mt-[5rem] items-start gap-8 sm:flex-row sm:items-center sm:justify-between">
         <Image
           src="/logos/logo-01.svg"
           alt="Dostan Machines logo mark"
@@ -79,7 +79,7 @@ export default function DostanAdvantage() {
 
       <div
         ref={videoContainerRef}
-        className="relative mt-[5rem] aspect-video w-full overflow-hidden bg-neutral-300"
+        className="relative mt-[2.5rem] aspect-video sm:mt-[5rem] w-full overflow-hidden bg-neutral-300"
       >
         <video
           ref={videoInnerRef}

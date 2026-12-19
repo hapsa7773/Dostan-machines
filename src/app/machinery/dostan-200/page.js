@@ -211,7 +211,7 @@ function ProcessSteps() {
 
 export default function Dostan200Page() {
   return (
-    <div className="px-[2rem] pt-[6.5rem] pb-[6rem]">
+    <div className="px-[2rem] pt-[6.5rem] pb-[3.5rem] sm:pb-[5rem] lg:pb-[6rem]">
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[0.8rem] text-ink/50">
         <Link
           href="/machinery"

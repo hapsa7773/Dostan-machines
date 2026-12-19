@@ -57,7 +57,7 @@ export default function Process() {
   }, []);
 
   return (
-    <div id="process" className="px-[2rem] py-[6rem]">
+    <div id="process" className="px-[2rem] py-[3.5rem] sm:py-[5rem] lg:py-[6rem]">
       <h1 className="text-3xl sm:text-4xl lg:text-5xl leading-tight">
         Delivering Processing
         <br />
@@ -66,7 +66,7 @@ export default function Process() {
         </span>
       </h1>
 
-      <div className="mt-[3rem] sm:mt-[4rem] max-w-3xl">
+      <div className="mt-[2rem] sm:mt-[4rem] max-w-3xl">
         <p data-reveal className="text-lg sm:text-xl leading-relaxed text-left sm:text-justify opacity-70">
           DOSTAN delivers processing machinery and solutions across India,
           Asia, Africa, the Middle East, and international markets,
@@ -80,7 +80,7 @@ export default function Process() {
 
       <div
         ref={statsRef}
-        className="mt-[4rem] sm:mt-[6rem] grid grid-cols-1 sm:grid-cols-2"
+        className="mt-[2.5rem] sm:mt-[6rem] grid grid-cols-1 sm:grid-cols-2"
       >
         <div className="flex flex-col">
           <StatBlock stat={STATS[0]} inView={inView} className="border-b" />

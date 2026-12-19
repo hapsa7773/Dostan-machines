@@ -19,7 +19,7 @@ function Section({ title, children }) {
 
 export default function AboutPage() {
   return (
-    <div className="px-[2rem] pt-[6.5rem] pb-[6rem]">
+    <div className="px-[2rem] pt-[6.5rem] pb-[3.5rem] sm:pb-[5rem] lg:pb-[6rem]">
       <h1 className="text-3xl leading-tight sm:text-4xl lg:text-5xl">
         About Us
       </h1>

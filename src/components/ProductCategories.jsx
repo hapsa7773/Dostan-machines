@@ -76,7 +76,7 @@ function CategoryCard({ image, className = "" }) {
 
 export default function ProductCategories() {
   return (
-    <div id="product-categories" className="px-[2rem] py-[6rem]">
+    <div id="product-categories" className="px-[2rem] py-[3.5rem] sm:py-[5rem] lg:py-[6rem]">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/55">
@@ -92,13 +92,13 @@ export default function ProductCategories() {
         </p>
       </div>
 
-      <div className="mt-[3rem] grid grid-cols-2 gap-x-4 gap-y-[2.5rem] sm:gap-x-5 lg:mt-[5rem] lg:grid-cols-4 lg:gap-y-[4.5rem]">
+      <div className="mt-[2rem] grid grid-cols-2 sm:mt-[3rem] gap-x-4 gap-y-[2.5rem] sm:gap-x-5 lg:mt-[5rem] lg:grid-cols-4 lg:gap-y-[4.5rem]">
         {CATEGORY_IMAGES.map((image, index) => (
           <CategoryCard key={image} image={image} className={LG_COLUMNS[index]} />
         ))}
       </div>
 
-      <div className="mt-[4rem] flex justify-center">
+      <div className="mt-[2.5rem] flex justify-center sm:mt-[4rem]">
         <Link
           className="flex items-center gap-[0.4rem] text-sm font-medium text-accent transition-[gap,opacity] hover:gap-[0.6rem] hover:opacity-70"
           href="/machinery"

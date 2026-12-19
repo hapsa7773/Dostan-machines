@@ -205,7 +205,7 @@ export default function Testimonials() {
       id="testimonials"
       aria-roledescription="carousel"
       aria-label="Client testimonials"
-      className="px-[2rem] py-[6rem]"
+      className="px-[2rem] py-[3.5rem] sm:py-[5rem] lg:py-[6rem]"
     >
       <div className="grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
         <div className="flex flex-col justify-between gap-8">
@@ -290,7 +290,7 @@ export default function Testimonials() {
         </div>
       </div>
 
-      <div className="mt-12 flex gap-2 sm:gap-4">
+      <div className="mt-8 flex gap-2 sm:mt-12 sm:gap-4">
         {TESTIMONIALS.map((testimonial, i) => (
           <button
             key={testimonial.name}

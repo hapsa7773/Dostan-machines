@@ -106,12 +106,12 @@ export default function InstalledProjects() {
   }, [loadedVideos]);
 
   return (
-    <div id="installed-projects" className="px-[2rem] py-[6rem]">
+    <div id="installed-projects" className="px-[2rem] py-[3.5rem] sm:py-[5rem] lg:py-[6rem]">
       <h1 className="text-3xl sm:text-4xl lg:text-5xl leading-tight">
         Installed Projects
       </h1>
 
-      <div className="mt-[3rem] flex flex-col gap-8 sm:flex-row sm:gap-16">
+      <div className="mt-[2rem] flex flex-col gap-8 sm:mt-[3rem] sm:flex-row sm:gap-16">
         <p className="text-sm text-justify opacity-70 sm:w-1/2">
           Explore DOSTAN MACHINES installations across ice cream, dairy, and
           food-processing environments, where engineered equipment is
@@ -125,7 +125,7 @@ export default function InstalledProjects() {
         </p>
       </div>
 
-      <div className="mt-[4rem] grid grid-cols-1 gap-8 sm:grid-cols-3 sm:gap-6">
+      <div className="mt-[2.5rem] grid grid-cols-1 gap-8 sm:mt-[4rem] sm:grid-cols-3 sm:gap-6">
         {SMALL_IMAGES.map((image, index) => (
           <div key={index}>
             <div className="relative aspect-square machine-stage">
@@ -141,7 +141,7 @@ export default function InstalledProjects() {
         ))}
       </div>
 
-      <div className="mt-[4rem] grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-6">
+      <div className="mt-[2.5rem] grid grid-cols-1 gap-8 sm:mt-[4rem] sm:grid-cols-2 sm:gap-6">
         <div>
           <div className="relative aspect-square machine-stage">
             <ImageWithSkeleton
@@ -167,7 +167,7 @@ export default function InstalledProjects() {
       </div>
 
       {/* On-site clips */}
-      <div className="mt-[6rem]">
+      <div className="mt-[3.5rem] sm:mt-[6rem]">
         <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/55">
           <span aria-hidden="true" className="size-1.5 bg-accent" />
           On site
@@ -207,7 +207,7 @@ export default function InstalledProjects() {
         ))}
       </ul>
 
-      <div className="mt-[4rem] flex justify-center">
+      <div className="mt-[2.5rem] flex justify-center sm:mt-[4rem]">
         <a
           className="flex items-center gap-[0.4rem] text-sm font-medium text-accent transition-[gap,opacity] hover:gap-[0.6rem] hover:opacity-70"
           href="#installed-projects"

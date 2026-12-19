@@ -3,7 +3,7 @@ import { getWhatsAppLink } from "@/lib/whatsapp";
 
 export default function ContactCTA() {
   return (
-    <div id="get-in-touch" className="px-[2rem] py-[6rem]">
+    <div id="get-in-touch" className="px-[2rem] py-[3.5rem] sm:py-[5rem] lg:py-[6rem]">
       <div className="mx-auto flex max-w-xl flex-col items-center gap-6 text-center">
         <h1 className="text-3xl leading-tight sm:text-4xl lg:text-5xl">
           Ready to discuss your requirements?

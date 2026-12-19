@@ -181,6 +181,7 @@ const EDGE_INDEXES = EDGES.map(([a, b]) => [NODE_INDEX[a], NODE_INDEX[b]]);
 //   pin releases with the next section exactly in place and this one
 //   fully gone — no blank screen in between.
 const HOLD_VH = 50; // spacer height, in svh
+const DISSOLVE_SVH = 100; // scroll distance of the dissolve, in svh
 
 const DISSOLVE_VERTEX = `
 attribute vec2 aPos;
@@ -316,8 +317,12 @@ function createDissolve(canvas, edgeCss) {
   };
   const resize = () => {
     const ratio = canvas.clientHeight / Math.max(1, canvas.clientWidth);
-    canvas.width = MASK_WIDTH;
-    canvas.height = Math.max(1, Math.round(MASK_WIDTH * ratio));
+    // Half the resolution on narrow screens: the section is a tall,
+    // narrow mask there, and the read-back and re-encode on every scroll
+    // step were the slowest part of the dissolve on phones.
+    const width = canvas.clientWidth < 768 ? MASK_WIDTH / 2 : MASK_WIDTH;
+    canvas.width = width;
+    canvas.height = Math.max(1, Math.round(width * ratio));
     return draw(last);
   };
   // The context itself is left alive: a canvas hands back the same context
@@ -337,6 +342,7 @@ export default function EndToEndSolutions() {
   const sectionRef = useRef(null);
   const overlayRef = useRef(null);
   const holdRef = useRef(null);
+  const tailRef = useRef(null);
   const canvasRef = useRef(null);
   const headlineRef = useRef(null);
   const headingRef = useRef(null);
@@ -803,35 +809,60 @@ export default function EndToEndSolutions() {
     dissolve?.resize();
     setProgress(0);
 
-    // Pinned by its bottom edge (the section is at least a viewport tall,
-    // so all of it stays in view), without pin spacing: the hold spacer and
-    // then the next section scroll up underneath it.
+    // Pinned by its bottom edge with CSS sticky (the section is at least a
+    // viewport tall, so all of it stays in view): it sticks once its bottom
+    // reaches the viewport's, while the hold spacer and then the next
+    // section scroll up underneath it. The wrapper carries a viewport-tall
+    // dissolve spacer that keeps it stuck during the dissolve, cancelled by
+    // an equal negative margin so the next section rises into it — the page
+    // layout is exactly as without the pin.
+    //
+    // Sticky rather than a GSAP pin: the browser positions a sticky element
+    // on the compositor, in step with every scroll, whether Lenis drives it
+    // (wheel) or it is native (touch). A transform pin trails native touch
+    // scrolling by a frame, so on phones the section shook and showed a
+    // gap below it; a position: fixed pin is recorded as a full-viewport
+    // layout shift (CLS 1.0). Sticky does neither.
+    //
+    // The offset is measured against the large viewport (lvh), which stays
+    // the same while a phone's address bar slides in and out. Measured
+    // against the current viewport (innerHeight) it changed with the bar,
+    // so every bar movement mid-scroll re-positioned the stuck section and
+    // made it jump. With the bar showing, the section's bottom padding sits
+    // behind the bar instead. It only depends on the section's own height.
+    const wrapper = section.parentElement;
+    const tail = tailRef.current;
+    const stick = () => {
+      const h = section.offsetHeight;
+      section.style.top = `min(0px, calc(100vh - ${h}px))`; // fallback
+      section.style.top = `min(0px, calc(100lvh - ${h}px))`;
+    };
+    section.style.position = "sticky";
+    wrapper.style.marginBottom = `-${DISSOLVE_SVH}svh`;
+    stick();
+
+    // Progress only. Measured on the hold spacer, which (unlike the stuck
+    // section) never moves within the page: its top enters the viewport
+    // bottom exactly when the section sticks.
     const trigger = ScrollTrigger.create({
-      trigger: section,
-      pin: true,
-      pinSpacing: false,
-      start: "bottom bottom",
-      end: () => `+=${hold.offsetHeight + window.innerHeight}`,
+      trigger: hold,
+      start: "top bottom",
+      end: () => `+=${hold.offsetHeight + tail.offsetHeight}`,
       invalidateOnRefresh: true,
-      // Pinned with a transform rather than position: fixed. Lenis sets the
-      // scroll position and ScrollTrigger updates on the same frame, so the
-      // transform keeps the section perfectly still; switching to fixed was
-      // recorded by browsers as a full-viewport layout shift (CLS 1.0).
-      // No anticipatePin either: it pinned early, making the section jump
-      // up by up to ~40px.
-      pinType: "transform",
+      onRefresh: stick,
       onUpdate: (self) =>
         setProgress(
           gsap.utils.clamp(
             0,
             1,
-            (self.scroll() - self.start - hold.offsetHeight) / window.innerHeight
+            (self.scroll() - self.start - hold.offsetHeight) / tail.offsetHeight
           )
         ),
     });
     ScrollTrigger.refresh();
 
     const ro = new ResizeObserver(() => {
+      stick();
       if (dissolve) setMask(dissolve.resize());
     });
     ro.observe(overlay);
@@ -842,21 +873,20 @@ export default function EndToEndSolutions() {
       dissolve?.destroy();
       dissolveRef.current = 0;
       setMask(null);
-      for (const prop of ["maskSize", "webkitMaskSize", "maskRepeat", "webkitMaskRepeat", "opacity", "visibility"])
+      for (const prop of ["maskSize", "webkitMaskSize", "maskRepeat", "webkitMaskRepeat", "opacity", "visibility", "position", "top"])
         section.style[prop] = "";
+      wrapper.style.marginBottom = "";
     };
   }, []);
 
-  // One React-owned root: the pin moves <section> into a GSAP pin-spacer,
-  // so React must never be the one removing <section> itself (it would look
-  // for it in its original parent and throw on unmount, e.g. on navigating
-  // away). Removing this wrapper takes the pin-spacer with it.
+  // The wrapper is the sticky section's containing block: the section stays
+  // stuck until the wrapper's bottom (end of the dissolve spacer) arrives.
   return (
     <div>
       <section
         ref={sectionRef}
         id="end-to-end-solutions"
-        className="relative z-10 flex min-h-screen flex-col justify-center bg-ink px-[2rem] py-[6rem] text-surface xl:pb-[3rem] xl:pt-[7rem]"
+        className="relative z-10 flex min-h-screen flex-col justify-center bg-ink px-[2rem] py-[3.5rem] sm:py-[5rem] lg:py-[6rem] text-surface xl:pb-[3rem] xl:pt-[7rem]"
       >
         <canvas
           ref={overlayRef}
@@ -954,6 +984,14 @@ export default function EndToEndSolutions() {
         ref={holdRef}
         aria-hidden="true"
         style={{ height: `${HOLD_VH}svh` }}
+        className="motion-reduce:hidden"
+      />
+      {/* Dissolve: the next section rises over this spacer (the wrapper's
+          negative margin pulls it up) while the section stays stuck. */}
+      <div
+        ref={tailRef}
+        aria-hidden="true"
+        style={{ height: `${DISSOLVE_SVH}svh` }}
         className="motion-reduce:hidden"
       />
     </div>

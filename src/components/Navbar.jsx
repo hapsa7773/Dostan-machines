@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import {
-  ArrowRight,
   ArrowUpRight,
   Check,
   ChevronDown,
@@ -18,7 +17,6 @@ import {
 import { handleAnchorClick } from "@/lib/scrollToHash";
 import { getWhatsAppLink } from "@/lib/whatsapp";
 import { findMachineByImage } from "@/data/machines";
-import Button from "@/components/Button";
 
 // Every Solutions entry is an existing homepage section; descriptions are
 // condensed from that section's own copy.
@@ -869,12 +867,12 @@ export default function Navbar() {
             href="/quotation"
             onClick={closeMenus}
             aria-current={quoteActive ? "page" : undefined}
-            className="group/quote flex h-10 items-center gap-2.5 rounded-[0.6rem] bg-accent pl-4 pr-3.5 font-mono text-[0.75rem] font-medium uppercase tracking-[0.08em] text-surface shadow-[inset_0_1px_0_rgb(255_255_255/0.22),0_6px_20px_-8px_rgb(215_25_32/0.7)] outline-none transition-[background-color,box-shadow] duration-300 hover:bg-[#bf151b] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent"
+            className="group/quote flex h-10 items-center gap-2 rounded-[0.7rem] bg-gradient-to-br from-[#D71920] to-[#111315] px-6 text-sm font-bold uppercase tracking-wide text-surface outline-none transition-opacity duration-300 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent"
           >
             Get a Quote
-            <ArrowRight
+            <ArrowUpRight
               aria-hidden="true"
-              className="h-4 w-4 transition-transform duration-300 ease-out group-hover/quote:translate-x-0.5 group-focus-visible/quote:translate-x-0.5"
+              className="h-4 w-4 transition-transform duration-300 group-hover/quote:translate-x-0.5 group-hover/quote:-translate-y-0.5"
             />
           </Link>
         </div>
@@ -1023,16 +1021,20 @@ export default function Navbar() {
             </ul>
 
             <div className="mt-auto flex flex-col gap-6 pt-12">
-              <Button
+              {/* Red-to-ink gradient "Get a Quote" (the site's original style). */}
+              <Link
                 data-overlay-fade
                 href="/quotation"
                 onClick={closeMenus}
                 aria-current={quoteActive ? "page" : undefined}
-                size="lg"
-                fullWidth
+                className="group/quote flex w-full items-center justify-center gap-2 rounded-[0.7rem] bg-gradient-to-br from-[#D71920] to-[#111315] px-6 py-4 text-sm font-bold uppercase tracking-wide text-surface outline-none transition-opacity duration-300 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent"
               >
                 Get a Quote
-              </Button>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="h-4 w-4 transition-transform duration-300 group-hover/quote:translate-x-0.5 group-hover/quote:-translate-y-0.5"
+                />
+              </Link>
               <div
                 data-overlay-fade
                 className="flex flex-wrap items-center justify-between gap-4 text-sm text-surface/60"

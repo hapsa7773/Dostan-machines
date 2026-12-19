@@ -19,7 +19,7 @@ const DIRECT_CONTACTS = [
 
 export default function QuotationPage() {
   return (
-    <div className="px-[2rem] pt-[6.5rem] pb-[6rem]">
+    <div className="px-[2rem] pt-[6.5rem] pb-[3.5rem] sm:pb-[5rem] lg:pb-[6rem]">
       <div className="grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         <aside className="flex flex-col gap-12 lg:sticky lg:top-[6.5rem] lg:self-start lg:pt-6">
           <div>
