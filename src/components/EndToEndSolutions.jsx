@@ -244,9 +244,14 @@ const cssColorToRgb = (css) => {
 // scaled up to the section reads the same as a full-size one and is cheap
 // to hand to CSS on every scroll step.
 const MASK_WIDTH = 256;
+// Pre-rendered mode (phones): a few dozen masks are kept decoded in memory,
+// so they are smaller (~10 MB in all); the soft front still reads the same.
+const FRAME_MASK_WIDTH = 144;
+const FRAME_COUNT = 40;
 
 // Draws into `canvas` (shown stretched over the section) and returns
-// { draw(progress) -> mask data URL, resize(), destroy(), failed() }, or
+// { draw(progress) -> mask data URL, resize(), destroy(), failed(),
+// prepare() }, or
 // null without WebGL.
 //
 // The program is compiled and linked here, but nothing that needs the
@@ -255,7 +260,7 @@ const MASK_WIDTH = 256;
 // driver (~50–700 ms on Windows) during page load. By the time the section
 // is reached the driver has finished in the background. If linking failed,
 // failed() turns true and the caller falls back to a plain fade.
-function createDissolve(canvas, edgeCss) {
+function createDissolve(canvas, edgeCss, frames = 0) {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false });
   if (!gl) return null;
   const compile = (type, src) => {
@@ -297,41 +302,129 @@ function createDissolve(canvas, edgeCss) {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
+  const setup = (p) => {
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uProgress, p);
+  };
+
+  // Pre-rendered mode (`frames` > 0, used on phones): the dissolve runs in
+  // `frames` steps whose masks are rendered, encoded and decoded ahead of
+  // time (prepare()), in idle slices before the section is reached. While
+  // scrolling, a step change only swaps in a ready, already-decoded mask and
+  // redraws the small red edge. Encoding a PNG on every scroll step and
+  // having it decoded a frame later was what made the dissolve lag and
+  // flicker on phones. Until a step's mask is ready it is rendered live.
+  const quantise = (p) => (frames ? Math.round(p * frames) / frames : p);
+  let cache = null; // step index -> decoded mask URL
+  let images = []; // keeps the decoded masks alive
+  let job = 0;
+  let wanted = false;
+  const idle =
+    window.requestIdleCallback ??
+    ((cb) => setTimeout(() => cb({ timeRemaining: () => 8 }), 16));
+
   let last = 0;
-  const draw = (p) => {
-    last = p;
+  let shown = null; // { p, mask } last drawn
+  const draw = (raw) => {
+    last = raw;
+    const p = quantise(raw);
     if (p <= 0 || !init()) {
+      shown = null;
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       return null;
     }
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uProgress, p);
-    // Mask first, read straight back (same task, so the buffer is intact),
-    // then the red edge, which is what the canvas itself displays.
-    pass(0);
-    const mask = canvas.toDataURL("image/png");
+    // Same step as already on screen: nothing to redraw.
+    if (frames && shown && shown.p === p && (shown.cached || !cache?.[Math.round(p * frames)]))
+      return shown.mask;
+    // The step's mask, or failing that the nearest ready one (up to two
+    // steps away) — rendering live mid-scroll is what we're avoiding.
+    let cached = null;
+    let at = p;
+    if (frames && cache) {
+      const k = Math.round(p * frames);
+      for (const d of [0, -1, 1, -2, 2]) {
+        if (cache[k + d]) {
+          cached = cache[k + d];
+          at = (k + d) / frames;
+          break;
+        }
+      }
+    }
+    setup(at);
+    let mask = cached;
+    if (!mask) {
+      // Mask first, read straight back (same task, so the buffer is
+      // intact), then the red edge, which is what the canvas displays.
+      pass(0);
+      mask = canvas.toDataURL("image/png");
+    }
     pass(1);
+    shown = { p, mask, cached: !!cached };
     return mask;
   };
+
+  const prepare = () => {
+    wanted = true;
+    if (!frames || cache || !init()) return;
+    const id = ++job;
+    cache = [];
+    let k = 1;
+    const step = (deadline) => {
+      if (id !== job) return;
+      do {
+        setup(k / frames);
+        pass(0);
+        const url = canvas.toDataURL("image/png");
+        const img = new Image();
+        img.src = url;
+        images.push(img);
+        const index = k;
+        img.decode().then(
+          () => {
+            if (id === job) cache[index] = url;
+          },
+          () => {}
+        );
+        k++;
+      } while (k <= frames && deadline.timeRemaining() > 4);
+      // Put back what the canvas should be showing (same task, so the
+      // masks drawn above never reach the screen).
+      shown = null;
+      draw(last);
+      if (k <= frames) idle(step);
+    };
+    idle(step);
+  };
+
   const resize = () => {
     const ratio = canvas.clientHeight / Math.max(1, canvas.clientWidth);
-    canvas.width = MASK_WIDTH;
-    canvas.height = Math.max(1, Math.round(MASK_WIDTH * ratio));
+    const width = frames ? FRAME_MASK_WIDTH : MASK_WIDTH;
+    canvas.width = width;
+    canvas.height = Math.max(1, Math.round(width * ratio));
+    // Masks depend on the canvas shape: render them again.
+    job++;
+    cache = null;
+    images = [];
+    shown = null;
+    if (wanted) prepare();
     return draw(last);
   };
   // The context itself is left alive: a canvas hands back the same context
   // on the next getContext(), so losing it would break a remount (e.g.
   // React Strict Mode's second effect run).
   const destroy = () => {
+    job++;
+    images = [];
+    cache = null;
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (buffer) gl.deleteBuffer(buffer);
     gl.deleteProgram(program);
   };
   const failed = () => ready === false;
-  return { draw, resize, destroy, failed };
+  return { draw, resize, destroy, failed, prepare };
 }
 
 export default function EndToEndSolutions() {
@@ -773,26 +866,35 @@ export default function EndToEndSolutions() {
     const edgeCss = getComputedStyle(document.documentElement)
       .getPropertyValue("--color-accent")
       .trim();
-    // Phones and touch screens skip the noise dissolve: it swaps in a freshly
-    // encoded mask image on every scroll step, which phones decode a frame
-    // late, so the section flickered as it dissolved. There the next
-    // section simply slides up over the stuck one, opaque and stacked
-    // above it, like a card. That is plain scrolling, so it stays smooth.
-    const cover = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
-    const dissolve = cover ? null : createDissolve(overlay, edgeCss);
-    const next = section.parentElement.nextElementSibling;
-    if (cover && next) {
-      const bg = (el) => getComputedStyle(el).backgroundColor;
-      const transparent = (c) => c === "transparent" || c === "rgba(0, 0, 0, 0)";
-      next.style.position = "relative";
-      next.style.zIndex = "20";
-      if (transparent(bg(next))) {
-        const body = bg(document.body);
-        next.style.backgroundColor = transparent(body) ? bg(document.documentElement) : body;
-      }
+    // Phones and touch screens use the pre-rendered dissolve (see
+    // createDissolve): same look, no per-step PNG encoding or decoding.
+    const phone = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+    const dissolve = createDissolve(overlay, edgeCss, phone ? FRAME_COUNT : 0);
+
+    // Render the steps in idle time, so they are ready before the dissolve
+    // starts: a few seconds after the page settles, or sooner once the
+    // section is within three screens of the viewport.
+    let prepIo = null;
+    let prepTimer = null;
+    if (phone && dissolve) {
+      const start = () => {
+        clearTimeout(prepTimer);
+        prepIo.disconnect();
+        dissolve.prepare();
+      };
+      prepIo = new IntersectionObserver(([entry]) => entry.isIntersecting && start(), {
+        rootMargin: "0px 0px 300% 0px",
+      });
+      prepIo.observe(section);
+      prepTimer = setTimeout(start, 3000);
     }
 
+    // Only touch the style when the mask actually changes (a repeated step
+    // hands back the same URL).
+    let maskUrl = null;
     const setMask = (url) => {
+      if (url === maskUrl) return;
+      maskUrl = url;
       const value = url ? `url(${url})` : "";
       section.style.maskImage = value;
       section.style.webkitMaskImage = value;
@@ -806,11 +908,9 @@ export default function EndToEndSolutions() {
       if (Math.abs(p - current) < 0.003 && p !== 0 && p !== 1) return;
       current = p;
       dissolveRef.current = p;
-      // Covered by the next section: nothing to draw until it's gone.
       // No WebGL (or the dissolve shader failed): a plain fade instead.
       const mask = dissolve ? dissolve.draw(p) : null;
-      if (cover) section.style.opacity = p >= 1 ? "0" : "";
-      else if (!dissolve || dissolve.failed()) section.style.opacity = 1 - p;
+      if (!dissolve || dissolve.failed()) section.style.opacity = 1 - p;
       else {
         setMask(mask);
         // Fully dissolved: opacity rather than visibility alone, since the
@@ -884,6 +984,8 @@ export default function EndToEndSolutions() {
 
     return () => {
       ro.disconnect();
+      prepIo?.disconnect();
+      clearTimeout(prepTimer);
       trigger.kill();
       dissolve?.destroy();
       dissolveRef.current = 0;
@@ -891,8 +993,6 @@ export default function EndToEndSolutions() {
       for (const prop of ["maskSize", "webkitMaskSize", "maskRepeat", "webkitMaskRepeat", "opacity", "visibility", "position", "top"])
         section.style[prop] = "";
       wrapper.style.marginBottom = "";
-      if (cover && next)
-        for (const prop of ["position", "zIndex", "backgroundColor"]) next.style[prop] = "";
     };
   }, []);
 
