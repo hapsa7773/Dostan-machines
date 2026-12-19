@@ -6,10 +6,10 @@ import { useEffect, useRef } from "react";
 // its own curved surface normal, so it is lit like real glass — a shadowed
 // groove beside each recessed gap, a crisp specular streak, soft sheen and brighter
 // Fresnel edges — and stays visible even where no colour passes through.
-// Industrial-red light flows through the glass: on every strip, travelling
-// pulses (warm orange-red leading edge, restrained amber core, a tail
-// cooling through industrial red and crimson to burgundy) move along its full length at their own
-// speed and phase, bending into a crescent across the strip; which strips
+// Black and white: near-black glass, and silver-white light flows through
+// it. On every strip travelling pulses (a bright white leading edge, a tail
+// cooling through grey and graphite to black) move along its full length
+// at their own speed and phase, bending into a crescent across the strip; which strips
 // are lit drifts slowly sideways. Time-driven, independent of scroll.
 //
 // Look-at: with a mouse, the glass turns very slightly towards the cursor
@@ -45,14 +45,14 @@ float hash(vec2 p) {
   return fract(p.x * p.y);
 }
 
-// Iridescent ramp: 0 = warm leading edge, 1 = cool trailing tail.
+// Light ramp, monochrome: 0 = bright silver-white reflection, cooling
+// through soft grey and graphite to near-black at the tail.
 vec3 irid(float k) {
-  vec3 c = vec3(0.96, 0.36, 0.07);                                   // bright warm orange
-  c = mix(c, vec3(1.00, 0.52, 0.14), smoothstep(0.00, 0.10, k));     // rich amber-orange glint
-  c = mix(c, vec3(0.98, 0.34, 0.09), smoothstep(0.10, 0.30, k));     // glowing orange core
-  c = mix(c, vec3(0.80, 0.11, 0.08), smoothstep(0.32, 0.54, k));     // industrial red
-  c = mix(c, vec3(0.48, 0.04, 0.07), smoothstep(0.52, 0.76, k));     // dark crimson
-  c = mix(c, vec3(0.23, 0.03, 0.05), smoothstep(0.74, 1.00, k));     // muted burgundy
+  vec3 c = vec3(0.90, 0.90, 0.92);                                   // silver-white
+  c = mix(c, vec3(0.70, 0.70, 0.72), smoothstep(0.04, 0.14, k));     // soft white
+  c = mix(c, vec3(0.42, 0.42, 0.44), smoothstep(0.12, 0.30, k));     // light grey
+  c = mix(c, vec3(0.18, 0.18, 0.19), smoothstep(0.32, 0.58, k));     // graphite
+  c = mix(c, vec3(0.06, 0.06, 0.065), smoothstep(0.58, 1.00, k));    // near-black
   return c;
 }
 
@@ -60,13 +60,14 @@ const float N = 5.45;        // strips per unit of height
 const float E0 = 0.6;        // where the light's curve bottoms out across a strip
 const float CURVE = 0.55;    // how strongly the light bends into a crescent
 
-// One travelling pulse of refracted light. x is the wave's phase (0..1):
-// a quick warm leading edge, a pale core, then a long tail cooling through
-// pink and magenta to purple. Returns colour * intensity.
-vec3 pulse(float f, float tail) {
+// One travelling pulse of reflected light. x is the wave's phase (0..1):
+// a quick leading edge, then a long tail. k0 is where on the ramp the wave
+// starts: 0 = a bright white reflection, ~0.2 = a dimmer grey wave.
+// Returns colour * intensity.
+vec3 pulse(float f, float tail, float k0) {
   float x = fract(f);
   float a = smoothstep(0.0, 0.07, x) * exp(-max(x - 0.07, 0.0) / tail);
-  return irid(clamp((x - 0.015) / (tail * 2.6), 0.0, 1.0)) * a;
+  return irid(clamp(k0 + (x - 0.015) / (tail * 2.6), 0.0, 1.0)) * a;
 }
 
 void main() {
@@ -118,12 +119,12 @@ void main() {
   // Broad light falloff across the picture keeps it cinematic.
   float stage = 0.45 + 0.55 * smoothstep(-0.9, 0.5, p.y * 0.8 - s * 0.35 + 0.25);
 
-  // Near-black charcoal glass with warm-neutral reflections.
-  vec3 glassBase = vec3(0.044, 0.039, 0.040);
+  // Near-black charcoal glass with neutral silver reflections.
+  vec3 glassBase = vec3(0.040, 0.040, 0.043);
   vec3 col = glassBase * (0.30 + 1.30 * ndl) * ao * tone;
-  col += vec3(0.27, 0.23, 0.22) * sheen * 0.30 * ao * stage * tone;
-  col += vec3(0.80, 0.76, 0.73) * spec * 0.45 * stage * tone;
-  col += vec3(0.20, 0.15, 0.14) * fres * 0.35 * stage;
+  col += vec3(0.25, 0.25, 0.26) * sheen * 0.30 * ao * stage * tone;
+  col += vec3(0.80, 0.80, 0.82) * spec * 0.45 * stage * tone;
+  col += vec3(0.17, 0.16, 0.17) * fres * 0.35 * stage;
 
   // ---- iridescent light flowing through the glass ------------------------
   // Light sits slightly deeper than the surface, so it parallaxes a touch
@@ -134,27 +135,25 @@ void main() {
   float h1 = hash(vec2(id, 7.13));
   float h2 = hash(vec2(id, 3.71));
   // Two waves per strip travel along its full length at their own speed and
-  // phase; the leading edge is warm, the tail cools to purple.
-  // Pulses travel down the strips (the cool tail trails above the warm
+  // phase; the leading edge is the brightest, the tail darkens to black.
+  // Pulses travel down the strips (the dark tail trails above the bright
   // edge, as light refracts through the curve).
-  vec3 lightA = pulse(v * 0.62 + t * (0.040 + 0.030 * h1) + h1, 0.16);
-  vec3 lightB = pulse(v * 0.38 + t * (0.022 + 0.018 * h2) + h2 + 0.5, 0.22);
+  // Wave A carries a bright white reflection on some strips; wave B is a
+  // dimmer grey only, so not every strip shows bright white.
+  float kA = hash(vec2(id, 4.43)) < 0.55 ? 0.0 : 0.16;
+  vec3 lightA = pulse(v * 0.62 + t * (0.040 + 0.030 * h1) + h1, 0.16, kA);
+  vec3 lightB = pulse(v * 0.38 + t * (0.022 + 0.018 * h2) + h2 + 0.5, 0.22, 0.18);
   // Which strips are lit drifts slowly sideways across the glass.
   float sRim = (id + 1.0) / N;
   float drift = sin(sRim * 1.7 - t * 0.085 + 1.3 * sin(t * 0.041 + sRim * 0.8));
-  float envH = 0.18 + 0.82 * smoothstep(-0.35, 0.95, drift);
+  float envH = 0.08 + 0.92 * smoothstep(-0.35, 0.95, drift);
   envH *= 0.75 + 0.25 * sin(t * 0.29 + h2 * 6.283);
   // The light fills the curved face of the strip, strongest where the glass
   // turns towards the next rim, and dims in the groove.
   float fill = (0.12 + 0.88 * smoothstep(0.98, 0.30, e)) * smoothstep(0.0, 0.10, u);
   vec3 light = (lightA * 1.15 + lightB * 0.75) * envH * fill;
   // Refraction: brighter where the surface faces the viewer less (edges).
-  col += light * (0.85 + 0.6 * fres) * 1.6;
-  // Warm spill: the light softly illuminates the surrounding glass of its
-  // strip (wider, dimmer, picked up by the polish), so the orange glows
-  // into the surface rather than sitting on it as a flat band.
-  vec3 spill = (lightA * 1.15 + lightB * 0.75) * envH * smoothstep(0.0, 0.25, u);
-  col += spill * (0.10 + 0.45 * sheen) * ao * vec3(1.0, 0.82, 0.62);
+  col += light * (0.85 + 0.6 * fres) * 1.4;
 
   // ---- separation: recessed gaps, not drawn lines ------------------------
   // Between neighbouring strips sits a narrow dark recess. The rounded edge
@@ -166,16 +165,13 @@ void main() {
   col *= 1.0 - 0.92 * recess;
   float edgeLight = (0.35 + 0.65 * smoothstep(-0.6, 0.45, p.y + 0.35 * s)) * (0.6 + 0.4 * hs);
   float bevel = exp(-pow((e - 3.2 * px) / (1.5 * px), 2.0));
-  col += (vec3(0.30, 0.27, 0.26) * edgeLight + light * 0.45) * bevel * 0.55;
+  col += (vec3(0.28, 0.28, 0.29) * edgeLight + light * 0.45) * bevel * 0.55;
   float lip = exp(-pow((u - 3.0 * px) / (1.2 * px), 2.0));
-  col += vec3(0.16, 0.14, 0.14) * lip * edgeLight * 0.35;
+  col += vec3(0.15, 0.15, 0.155) * lip * edgeLight * 0.35;
 
-  // Soft shoulder: bright orange rolls off smoothly instead of clipping.
-  // Applied to the brightest channel and scaled uniformly, so the hue stays
-  // amber-orange rather than drifting to yellow.
-  float mx = max(col.r, max(col.g, col.b));
-  float over = max(mx - 0.68, 0.0);
-  col *= (mx - over + over / (1.0 + over * 1.8)) / max(mx, 1e-4);
+  // Soft shoulder: highlights roll off instead of clipping to flat white.
+  vec3 over = max(col - 0.62, 0.0);
+  col = col - over + over / (1.0 + over * 2.2);
 
   // Calm typography area, vignette, dither.
   float scrim = smoothstep(0.62, 0.04, uv.y) * mix(smoothstep(0.92, 0.3, uv.x), 1.0, tall);

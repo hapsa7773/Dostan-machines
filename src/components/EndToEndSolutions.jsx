@@ -317,12 +317,8 @@ function createDissolve(canvas, edgeCss) {
   };
   const resize = () => {
     const ratio = canvas.clientHeight / Math.max(1, canvas.clientWidth);
-    // Half the resolution on narrow screens: the section is a tall,
-    // narrow mask there, and the read-back and re-encode on every scroll
-    // step were the slowest part of the dissolve on phones.
-    const width = canvas.clientWidth < 768 ? MASK_WIDTH / 2 : MASK_WIDTH;
-    canvas.width = width;
-    canvas.height = Math.max(1, Math.round(width * ratio));
+    canvas.width = MASK_WIDTH;
+    canvas.height = Math.max(1, Math.round(MASK_WIDTH * ratio));
     return draw(last);
   };
   // The context itself is left alive: a canvas hands back the same context
@@ -777,7 +773,24 @@ export default function EndToEndSolutions() {
     const edgeCss = getComputedStyle(document.documentElement)
       .getPropertyValue("--color-accent")
       .trim();
-    const dissolve = createDissolve(overlay, edgeCss);
+    // Phones and touch screens skip the noise dissolve: it swaps in a freshly
+    // encoded mask image on every scroll step, which phones decode a frame
+    // late, so the section flickered as it dissolved. There the next
+    // section simply slides up over the stuck one, opaque and stacked
+    // above it, like a card. That is plain scrolling, so it stays smooth.
+    const cover = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+    const dissolve = cover ? null : createDissolve(overlay, edgeCss);
+    const next = section.parentElement.nextElementSibling;
+    if (cover && next) {
+      const bg = (el) => getComputedStyle(el).backgroundColor;
+      const transparent = (c) => c === "transparent" || c === "rgba(0, 0, 0, 0)";
+      next.style.position = "relative";
+      next.style.zIndex = "20";
+      if (transparent(bg(next))) {
+        const body = bg(document.body);
+        next.style.backgroundColor = transparent(body) ? bg(document.documentElement) : body;
+      }
+    }
 
     const setMask = (url) => {
       const value = url ? `url(${url})` : "";
@@ -793,9 +806,11 @@ export default function EndToEndSolutions() {
       if (Math.abs(p - current) < 0.003 && p !== 0 && p !== 1) return;
       current = p;
       dissolveRef.current = p;
+      // Covered by the next section: nothing to draw until it's gone.
       // No WebGL (or the dissolve shader failed): a plain fade instead.
       const mask = dissolve ? dissolve.draw(p) : null;
-      if (!dissolve || dissolve.failed()) section.style.opacity = 1 - p;
+      if (cover) section.style.opacity = p >= 1 ? "0" : "";
+      else if (!dissolve || dissolve.failed()) section.style.opacity = 1 - p;
       else {
         setMask(mask);
         // Fully dissolved: opacity rather than visibility alone, since the
@@ -876,6 +891,8 @@ export default function EndToEndSolutions() {
       for (const prop of ["maskSize", "webkitMaskSize", "maskRepeat", "webkitMaskRepeat", "opacity", "visibility", "position", "top"])
         section.style[prop] = "";
       wrapper.style.marginBottom = "";
+      if (cover && next)
+        for (const prop of ["position", "zIndex", "backgroundColor"]) next.style[prop] = "";
     };
   }, []);
 
